@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
-import Link from "next/link"
 
 import { Container } from "@/components/shared/container"
-import { ReviewCard, ReviewStars } from "@/features/reviews/components/review-card"
+import { ReviewStars } from "@/features/reviews/components/review-card"
+import { InfiniteReviews } from "@/features/reviews/components/infinite-reviews"
 import { ReviewForm } from "@/features/reviews/components/review-form"
 import { publicReviews, reviewProducts } from "@/server/reviews"
 
@@ -29,8 +29,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
         <div className="grid gap-2">{[5, 4, 3, 2, 1].map((rating) => <div key={rating} className="flex items-center gap-3 text-14 font-bold"><span className="w-9">{rating} ★</span><div className="h-3 flex-1 overflow-hidden rounded-full bg-surface"><div className="h-full rounded-full bg-brand" style={{ width: `${summary.total ? summary.counts[rating as 1 | 2 | 3 | 4 | 5] / summary.total * 100 : 0}%` }} /></div><span className="w-8 text-end text-faint-foreground">{summary.counts[rating as 1 | 2 | 3 | 4 | 5]}</span></div>)}</div>
       </section>
       <section aria-labelledby="all-reviews-title" className="pt-12 md:pt-16"><div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-14 font-extrabold tracking-widest text-faint-foreground uppercase">Shared by shoppers</p><h2 id="all-reviews-title" className="mt-2 text-28 font-black uppercase md:text-48">All reviews</h2></div><a href="#write-review" className="rounded-xl border-2 border-foreground px-5 py-3 font-extrabold hover:bg-foreground hover:text-background">Share your experience</a></div>
-        {items.length ? <div className="mt-7 grid gap-5 md:grid-cols-2 xl:grid-cols-3">{items.map((review) => <ReviewCard key={review.id} review={review} />)}</div> : <p className="mt-7 rounded-xl bg-background p-8 text-17">There are no reviews on this page yet.</p>}
-        {pages > 1 ? <nav aria-label="Review pages" className="mt-9 flex flex-wrap items-center justify-center gap-3">{page > 1 ? <Link className="rounded-lg border border-border px-4 py-2 font-bold" href={`/reviews?page=${page - 1}`}>← Previous</Link> : null}<span className="px-3 text-16">Page {page} of {pages}</span>{page < pages ? <Link className="rounded-lg border border-border px-4 py-2 font-bold" href={`/reviews?page=${page + 1}`}>Next →</Link> : null}</nav> : null}
+        <InfiniteReviews key={page} items={items} page={page} pages={pages} total={summary.total} />
       </section>
       <section id="write-review" aria-labelledby="write-review-title" className="mt-14 scroll-mt-24 rounded-2xl bg-background p-5 shadow-card-lift md:mt-20 md:p-9"><div className="mb-6 md:mb-8"><p className="text-14 font-extrabold tracking-widest text-faint-foreground uppercase">Your turn</p><h2 id="write-review-title" className="mt-2 text-28 font-black uppercase md:text-48">Write a review</h2><p className="mt-3 text-16 text-faint-foreground">Tell us about a pair or your Sole Drop shopping experience. Photos are welcome.</p></div><ReviewForm products={products} /></section>
     </Container>

@@ -45,11 +45,11 @@ export function QuickAdd({ product, compact = false }: { product: CardProduct; c
 
   return (
     <>
-      <fieldset className="flex min-h-9 flex-col gap-2" aria-describedby={error ? `${id}-error` : undefined}>
+      <fieldset className={cn("flex min-h-9 flex-col gap-2", compact && "max-sm:min-h-8 max-sm:gap-1")} aria-describedby={error ? `${id}-error` : undefined}>
         <legend className="sr-only">Size (EU) for {product.title}</legend>
-        <div className={cn("flex flex-wrap gap-2", compact && "max-sm:gap-1")}>
+        <div className={cn("flex flex-wrap gap-2", compact && "max-sm:flex-nowrap max-sm:gap-1 max-sm:overflow-x-auto max-sm:py-0.5")}>
           {product.sizes.map((size) => (
-            <label key={size.variantId} className={cn("relative", !size.available && "cursor-not-allowed")}>
+            <label key={size.variantId} className={cn("relative shrink-0", !size.available && "cursor-not-allowed")}>
               <input
                 id={`${id}-${size.variantId}`}
                 type="radio"
@@ -66,7 +66,7 @@ export function QuickAdd({ product, compact = false }: { product: CardProduct; c
               <span
                 className={cn(
                   "flex h-9 w-10 cursor-pointer items-center justify-center rounded-xs outline-[1.5px] outline-border-strong text-16 leading-none font-semibold tracking-tight-1 transition-colors",
-                  compact && "max-sm:h-9 max-sm:w-8 max-sm:text-14",
+                  compact && "max-sm:h-8 max-sm:w-7 max-sm:text-xs",
                   "peer-hover:outline-foreground peer-checked:outline-foreground peer-checked:bg-foreground peer-checked:text-background peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring",
                   "peer-disabled:cursor-not-allowed peer-disabled:outline-border peer-disabled:text-faint-foreground peer-disabled:line-through",
                 )}
@@ -88,7 +88,7 @@ export function QuickAdd({ product, compact = false }: { product: CardProduct; c
           type="button"
           onClick={onAdd}
           disabled={soldOut || add.isPending}
-          className={cn(buttonVariants({ tone: "brand", size: "card" }), "w-full", compact && "max-sm:h-11 max-sm:px-1 max-sm:text-xs")}
+          className={cn(buttonVariants({ tone: "brand", size: "card" }), "w-full", compact && "max-sm:h-10 max-sm:px-1 max-sm:text-xs")}
         >
           {soldOut ? "Sold out" : add.isPending ? "Adding…" : message?.tone === "ok" ? "Added ✓" : "Add to cart"}
           <span className="sr-only">: {product.title}</span>

@@ -58,8 +58,10 @@ export function ShopByCategory({ categories }: { categories: HomeContent["catego
       className="py-10 md:py-16 3xl:py-24"
     >
       <Container className="flex flex-col gap-6 md:gap-8">
-        <SectionTitle id="categories-title">Shop by category</SectionTitle>
-        <ul className="grid gap-4 lg:grid-cols-2 lg:gap-6">
+        <div className="lg:px-6 2xl:px-8">
+          <SectionTitle id="categories-title">Shop by category</SectionTitle>
+        </div>
+        <ul className="grid gap-4 lg:grid-cols-2 lg:gap-9 lg:px-6 2xl:px-8">
           {categories.map((category, index) => {
             const title = category.title[0].endsWith("-")
               ? `${category.title[0]}${category.title[1]}`
@@ -98,9 +100,6 @@ export function ShopByCategory({ categories }: { categories: HomeContent["catego
                         className="object-cover"
                       />
                     )}
-                    {index < 2 ? <span className="absolute start-5 top-5 rounded-full bg-white/90 px-3 py-2 text-xs font-bold tracking-widest text-foreground sm:start-6 sm:top-6">
-                      {index === 0 ? "01 / FRESH DROPS" : "02 / VERIFIED PAIRS"}
-                    </span> : null}
                   </div>
                   <div className="flex min-h-24 flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5">
                     <div className="min-w-0">

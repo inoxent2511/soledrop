@@ -23,7 +23,7 @@ const chip = "flex min-h-11 items-center rounded-full border-2 border-foreground
 
 /**
  * Search (derived): a plain GET form, so it works before JavaScript loads and results are
- * shareable; results reuse the listing's filters, sort, view switch and pagination. A filter
+ * shareable; results reuse the listing's filters, sort, view switch and scroll loading. A filter
  * alone (the Home page's brand links) lists that filter's pairs. A query that finds nothing
  * offers "did you mean", trending searches, categories and popular pairs; every query is logged
  * after the response is sent.

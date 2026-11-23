@@ -36,7 +36,7 @@ export function ProductCard({
     <article
       className={cn(
         "flex h-full min-w-0 flex-col rounded-xl bg-background p-3 outline-1 outline-border md:p-3.5",
-        compact && "max-sm:rounded-lg max-sm:p-2.5",
+        compact && "max-sm:rounded-lg max-sm:p-2",
         row && "sm:flex-row sm:gap-8"
       )}
     >
@@ -74,28 +74,28 @@ export function ProductCard({
       <div
         className={cn(
           "flex flex-1 flex-col gap-2.5 pt-3 md:gap-3 md:pt-3.5",
-          compact && "max-sm:gap-2 max-sm:pt-2.5",
+          compact && "max-sm:gap-1.5 max-sm:pt-2",
           row && "sm:max-w-120 sm:justify-center sm:pt-0"
         )}
       >
-        <div className={cn("flex flex-col gap-2 md:gap-2.5", compact && "max-sm:gap-1.5")}>
-          <Heading className={cn("flex min-h-6 items-center text-17 leading-tight font-semibold tracking-tight-1 md:text-18", compact && "max-sm:min-h-9 max-sm:items-start max-sm:text-14 max-sm:leading-4.5")}>
-            <Link href={href} className={cn("line-clamp-2 hover:underline", compact && "max-sm:line-clamp-2")}>
+        <div className={cn("flex flex-col gap-2 md:gap-2.5", compact && "max-sm:gap-1")}>
+          <Heading className={cn("flex h-6 min-w-0 items-center text-17 leading-tight font-semibold tracking-tight-1 md:text-18", compact && "max-sm:h-5 max-sm:text-14 max-sm:leading-5")}>
+            <Link href={href} title={product.title} className="block min-w-0 w-full truncate hover:underline">
               {product.title}
             </Link>
           </Heading>
           {/* The design gives the sale price a 140 px slot, so the was-price lines up across cards; tracking is per span so the em resolves at each size. */}
-          <p className={cn("flex min-h-6 flex-wrap items-baseline gap-x-2 gap-y-0.5 uppercase", compact && "max-sm:flex-col max-sm:items-start max-sm:gap-y-0")}>
+          <p className={cn("flex min-h-6 flex-wrap items-baseline gap-x-2 gap-y-0.5 uppercase", compact && "max-sm:min-h-5 max-sm:flex-nowrap max-sm:gap-x-1")}>
             <span className="sr-only">
               {product.price.compareAt ? "Sale price" : "Price"}
             </span>
-            <span className={cn("text-18 font-bold tracking-tight-1 md:text-20", compact && "max-sm:text-[15px] max-sm:leading-5")}>
+            <span className={cn("text-18 font-bold tracking-tight-1 md:text-20", compact && "max-sm:shrink-0 max-sm:text-14 max-sm:leading-5")}>
               {formatPrice(product.price.amount, product.price.currency)}
             </span>
             {product.price.compareAt ? (
               <>
                 <span className="sr-only">, was</span>
-                <s className={cn("text-14 font-medium tracking-tight-1 text-faint-foreground md:text-16", compact && "max-sm:text-xs max-sm:leading-4")}>
+                <s className={cn("text-14 font-medium tracking-tight-1 text-faint-foreground md:text-16", compact && "max-sm:min-w-0 max-sm:truncate max-sm:text-xs max-sm:leading-4")}>
                   {formatPrice(product.price.compareAt, product.price.currency)}
                 </s>
               </>
@@ -105,19 +105,19 @@ export function ProductCard({
 
         {preloved ? (
           <>
-            <div className={cn("flex min-h-10 flex-wrap items-center gap-2", compact && "max-sm:min-h-0 max-sm:gap-1.5")}>
+            <div className={cn("flex min-h-10 flex-wrap items-center gap-2", compact && "max-sm:min-h-6 max-sm:flex-nowrap max-sm:gap-1")}>
               {tagSize ? (
-                <span className={cn("flex h-9 items-center justify-center rounded-xs bg-foreground px-2 text-16 font-semibold tracking-tight-1 text-background md:h-10 md:text-18", compact && "max-sm:h-7 max-sm:text-xs")}>
-                  Euro {tagSize}
+                <span className={cn("flex h-9 shrink-0 items-center justify-center rounded-xs bg-foreground px-2 text-16 font-semibold tracking-tight-1 text-background md:h-10 md:text-18", compact && "max-sm:h-6 max-sm:px-1.5 max-sm:text-xs")}>
+                  <span className="sm:hidden">EU {tagSize}</span><span className="max-sm:hidden">Euro {tagSize}</span>
                 </span>
               ) : null}
               {product.condition ? (
                 // A plain label (D-071): the grade's meaning is on the product page, one tap away.
-                <span className={cn("flex h-9 items-center gap-1 rounded-sm bg-success px-2 text-success-foreground md:h-10", compact && "max-sm:h-7")}>
-                  <span className={cn("text-14 font-medium tracking-tight-1", compact && "max-sm:text-xs")}>
+                <span className={cn("flex h-9 min-w-0 items-center gap-1 rounded-sm bg-success px-2 text-success-foreground md:h-10", compact && "max-sm:h-6 max-sm:gap-0 max-sm:px-1.5")}>
+                  <span className={cn("text-14 font-medium tracking-tight-1", compact && "max-sm:sr-only")}>
                     Cond:
                   </span>
-                  <span className={cn("text-16 font-bold tracking-tight-1", compact && "max-sm:text-xs")}>
+                  <span className={cn("text-16 font-bold tracking-tight-1", compact && "max-sm:truncate max-sm:text-xs max-sm:font-semibold")}>
                     {conditionLabel(product.condition)}
                   </span>
                 </span>
@@ -128,7 +128,7 @@ export function ProductCard({
               className={cn(
                 buttonVariants({ tone: "brand", size: "card" }),
                 "mt-auto w-full",
-                compact && "max-sm:h-11 max-sm:px-2 max-sm:text-xs"
+                compact && "max-sm:h-10 max-sm:px-2 max-sm:text-xs"
               )}
             >
               View details<span className="sr-only">: {product.title}</span>

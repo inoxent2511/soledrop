@@ -2,15 +2,14 @@ import type { Metadata } from "next"
 
 import { Container } from "@/components/shared/container"
 import { CollectionBanner } from "@/features/catalog/components/collection-banner"
-import { KIND_TABS_STEP, KindTabs, type KindTab, type KindTabsPage } from "@/features/catalog/components/kind-tabs"
-import { ProductCard } from "@/features/catalog/components/product-card"
+import { KindTabs, type KindTab, type KindTabsPage } from "@/features/catalog/components/kind-tabs"
 import { toCardProduct } from "@/features/catalog/types/card"
 import type { ProductPage } from "@/server/catalog/types"
 import { saleData } from "@/server/storefront"
 
 const PATHNAME = "/sale"
 
-type Props = { searchParams: Promise<{ tab?: string | string[]; show?: string | string[] }> }
+type Props = { searchParams: Promise<{ tab?: string | string[] }> }
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)
 
@@ -36,16 +35,12 @@ export const metadata: Metadata = {
 export default async function SalePage({ searchParams }: Props) {
   const params = await searchParams
   const initialTab = first(params.tab) === "preloved" ? "preloved" : "new"
-  const requested = Number(first(params.show))
-  const initialShown = Number.isInteger(requested) && requested > KIND_TABS_STEP ? requested : KIND_TABS_STEP
-
   const { collection, brandNew, preloved } = await saleData()
-  const cards = (page: ProductPage) =>
-    page.items.map((product, index) => <ProductCard key={product.id} product={toCardProduct(product)} priority={index < 4} compact headingLevel="h2" />)
+  const cards = (page: ProductPage) => page.items.map(toCardProduct)
 
   const tabs: KindTab[] = [
-    { id: "new", label: "Brand New", noun: "brand-new", total: brandNew.total, cards: cards(brandNew), seeAllHref: "/collections/brand-new", emptyText: emptyText("brand-new") },
-    { id: "preloved", label: "Pre-Loved", noun: "pre-loved", total: preloved.total, cards: cards(preloved), seeAllHref: "/pre-loved", emptyText: emptyText("pre-loved") },
+    { id: "new", label: "Brand New", total: brandNew.total, cards: cards(brandNew), pageCount: brandNew.pageCount, endpoint: "/api/storefront/products?collection=sale&kind=new&sort=newest&pageSize=12", seeAllHref: "/collections/brand-new", emptyText: emptyText("brand-new") },
+    { id: "preloved", label: "Pre-Loved", total: preloved.total, cards: cards(preloved), pageCount: preloved.pageCount, endpoint: "/api/storefront/products?collection=sale&kind=preloved&sort=newest&pageSize=12", seeAllHref: "/pre-loved", emptyText: emptyText("pre-loved") },
   ]
 
   return (
@@ -57,7 +52,7 @@ export default async function SalePage({ searchParams }: Props) {
           description={collection?.description ?? "Marked-down pairs while sizes last."}
           image={collection?.image ?? null}
         />
-        <KindTabs page={TABS_PAGE} tabs={tabs} initialTab={initialTab} initialShown={initialShown} />
+        <KindTabs page={TABS_PAGE} tabs={tabs} initialTab={initialTab} />
       </Container>
     </div>
   )

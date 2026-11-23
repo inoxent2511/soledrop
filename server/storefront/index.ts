@@ -49,8 +49,8 @@ export async function homeData() {
   return { newArrivals: newArrivals.items, newestPreloved: newestPreloved.items, brandNew: brandNew.items, preloved: preloved.items, featured }
 }
 
-/** How many pairs each New Arrivals tab loads; the page reveals them a few rows at a time (D-052). */
-export const ARRIVALS_LIMIT = 24
+/** First batch for the New Arrivals tabs; later batches load as shoppers scroll. */
+export const ARRIVALS_LIMIT = 12
 
 /** The New Arrivals page: its banner collection and the newest brand-new and pre-loved pairs. */
 export async function newArrivalsData() {
@@ -65,8 +65,8 @@ export async function newArrivalsData() {
   return { collection, brandNew, preloved }
 }
 
-/** Every pair on sale, so the Sale page never needs a second listing behind it (D-053). */
-export const SALE_LIMIT = 500
+/** First batch for the Sale tabs; later batches load as shoppers scroll. */
+export const SALE_LIMIT = 12
 
 /**
  * The Sale page (D-053): the rule-based "sale" collection (any pair whose compare-at price is above

@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-import { submitReview } from "@/server/reviews"
+import { publicReviews, submitReview } from "@/server/reviews"
 import { clientKey, route } from "@/server/http/route"
 import { enforceRateLimit } from "@/server/platform/guards"
 import { DomainError } from "@/server/shared/errors"
@@ -13,6 +13,13 @@ const fields = z.object({
   body: z.string().trim().min(20).max(3000),
   productId: z.union([z.uuid(), z.literal("")]).default(""),
   website: z.string().max(200).default(""),
+})
+
+export const GET = route(async (request) => {
+  const requested = Number(new URL(request.url).searchParams.get("page") ?? "1")
+  const page = Number.isSafeInteger(requested) && requested > 0 ? Math.min(requested, 1000) : 1
+  const result = await publicReviews(page)
+  return Response.json({ items: result.items, page, pageCount: result.pages, total: result.summary.total })
 })
 
 export const POST = route(async (request) => {

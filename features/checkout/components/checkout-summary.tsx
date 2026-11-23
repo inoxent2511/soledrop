@@ -59,22 +59,10 @@ export function CheckoutSummary({ cart, codeForm, children }: { cart: Cart; code
           <dt className="text-subtle-foreground">Delivery</dt>
           <dd>{totals.shipping === null ? "Enter your address" : totals.shipping === 0 ? "Free" : price(totals.shipping)}</dd>
         </div>
-        {!totals.taxIncluded && totals.tax > 0 ? (
-          <div className={row}>
-            <dt className="text-subtle-foreground">GST</dt>
-            <dd>{price(totals.tax)}</dd>
-          </div>
-        ) : null}
         <div className={cn("flex items-baseline justify-between gap-4 border-t border-border pt-6 text-24 font-bold md:text-30")}>
           <dt>Total</dt>
           <dd>{price(totals.total)}</dd>
         </div>
-        {totals.taxIncluded && totals.tax > 0 ? (
-          <div className="flex justify-end text-14 font-medium text-subtle-foreground md:text-16">
-            <dt className="sr-only">Tax</dt>
-            <dd>Includes {price(totals.tax)} GST</dd>
-          </div>
-        ) : null}
       </dl>
 
       {children}

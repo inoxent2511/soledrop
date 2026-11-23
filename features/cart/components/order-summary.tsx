@@ -21,7 +21,7 @@ export function OrderSummary({ cart, blocked }: { cart: Cart; blocked: boolean }
   return (
     <section
       aria-labelledby="order-summary-title"
-      className="flex flex-col rounded-2xl bg-background px-4 pt-5 pb-6 shadow-summary-lift outline-1 outline-foreground md:px-7 md:pt-7 3xl:min-h-170"
+      className="flex flex-col rounded-2xl bg-background px-4 pt-5 pb-6 shadow-summary-lift outline-1 outline-foreground md:px-7 md:pt-7"
     >
       <h2 id="order-summary-title" tabIndex={-1} className="text-24 font-bold outline-none md:text-30">
         Order Summary
@@ -73,11 +73,6 @@ export function OrderSummary({ cart, blocked }: { cart: Cart; blocked: boolean }
           Continue Shopping
         </Link>
       </div>
-
-      {/* Free-delivery progress has its own bar above the bag (D-059), so this line is about tax and payment only. */}
-      <p className="pt-6 text-16 font-medium text-subtle-foreground md:pt-8 md:text-18">
-        {totals.taxIncluded ? "Prices include GST. Cash on delivery and bank transfer at checkout." : "GST is added at checkout."}
-      </p>
     </section>
   )
 }

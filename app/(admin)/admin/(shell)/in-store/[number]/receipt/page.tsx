@@ -51,7 +51,6 @@ export default async function InStoreReceiptPage({ params }: { params: Promise<{
       <div className="space-y-1 text-12">
         <div className="flex justify-between"><span>Subtotal</span><span>{formatPrice(order.subtotal, "PKR")}</span></div>
         {order.discountTotal ? <div className="flex justify-between"><span>Discount</span><span>− {formatPrice(order.discountTotal, "PKR")}</span></div> : null}
-        {order.taxTotal ? <div className="flex justify-between"><span>Tax {order.taxIncluded ? "(included)" : ""}</span><span>{formatPrice(order.taxTotal, "PKR")}</span></div> : null}
         <div className="flex justify-between border-y-2 border-foreground py-2 text-17 font-extrabold"><span>TOTAL</span><span>{formatPrice(order.total, "PKR")}</span></div>
         <div className="flex justify-between"><span>Paid · {order.paymentMethod === "cash" ? "Cash" : "Bank transfer"}</span><span>{formatPrice(order.paymentMethod === "cash" ? tendered : order.total, "PKR")}</span></div>
         {order.paymentMethod === "cash" ? <div className="flex justify-between"><span>Change</span><strong>{formatPrice(change, "PKR")}</strong></div> : null}

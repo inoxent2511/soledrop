@@ -189,22 +189,10 @@ export function OrderDetails({ order, next, token, justPlaced }: Props) {
                 <dt className="text-subtle-foreground">Delivery</dt>
                 <dd>{order.shippingTotal === 0 ? "Free" : price(order.shippingTotal)}</dd>
               </div>
-              {!order.taxIncluded ? (
-                <div className={row}>
-                  <dt className="text-subtle-foreground">GST</dt>
-                  <dd>{price(order.taxTotal)}</dd>
-                </div>
-              ) : null}
               <div className="flex items-baseline justify-between gap-4 border-t border-border pt-6 text-24 font-bold md:text-30">
                 <dt>Total</dt>
                 <dd>{price(order.total)}</dd>
               </div>
-              {order.taxIncluded && order.taxTotal > 0 ? (
-                <div className="flex justify-end text-14 font-medium text-subtle-foreground md:text-16">
-                  <dt className="sr-only">Tax</dt>
-                  <dd>Includes {price(order.taxTotal)} GST</dd>
-                </div>
-              ) : null}
             </dl>
             <OrderActions order={order} token={token} />
           </section>
