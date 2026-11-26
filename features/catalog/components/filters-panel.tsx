@@ -78,7 +78,7 @@ export function FiltersPanel({ pathname, state, options }: FiltersPanelProps) {
         aria-labelledby={`${panelId}-title`}
         aria-busy={pending}
         className={cn(
-          "flex-col rounded-2xl bg-background px-5 pt-5 pb-6 outline-2 outline-border lg:flex lg:h-full",
+          "flex-col rounded-2xl bg-background px-5 pt-5 pb-6 outline-2 outline-border lg:flex",
           open ? "flex" : "hidden"
         )}
       >

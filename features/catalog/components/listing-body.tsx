@@ -11,7 +11,7 @@ type ListingBodyProps = { pathname: string; state: ListingState; view: ListingVi
 /** Filter sidebar (368 px) beside the product grid — shared by collection listings and Pre-Loved. */
 export function ListingBody({ pathname, state, view, results, filters }: ListingBodyProps) {
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-listing lg:items-stretch lg:gap-8 3xl:gap-11">
+    <div className="grid items-start gap-6 lg:grid-cols-listing lg:gap-8 3xl:gap-11">
       <FiltersPanel pathname={pathname} state={state} options={filters} />
       <ProductResults
         pathname={pathname}

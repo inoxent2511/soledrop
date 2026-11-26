@@ -79,9 +79,15 @@ async function deliverWebhooks(event: OutboxEvent) {
   }
 }
 
-/** Side effects per topic beyond webhooks (customer emails). */
+/** Customer and owner email receipts are tracked independently for safe retries. */
 async function handle(event: OutboxEvent) {
-  await deliverChannel(event, "email", async () => email().sendForEvent(event))
+  const deliveries = [deliverChannel(event, "email", async () => email().sendForEvent(event))]
+  if (event.topic === "order.placed") {
+    deliveries.push(deliverChannel(event, "email:owner", async () => email().sendForEvent(event, "owner")))
+  }
+  const outcomes = await Promise.allSettled(deliveries)
+  const failure = outcomes.find((outcome) => outcome.status === "rejected")
+  if (failure?.status === "rejected") throw failure.reason
   await deliverWebhooks(event)
 }
 

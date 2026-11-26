@@ -111,6 +111,11 @@ export function FeaturedBuyBox({
               </s>
             ) : null}
           </p>
+          {product.price.discountPercent ? (
+            <span className="inline-flex h-9 items-center rounded-sm bg-brand px-3 text-16 font-bold text-brand-foreground md:h-12 md:px-4 md:text-22">
+              {product.price.discountPercent}% OFF
+            </span>
+          ) : null}
         </div>
       </div>
 

@@ -84,3 +84,16 @@ export function renderEventEmail(event: OutboxEvent): EmailMessage | null {
       return null
   }
 }
+
+/** Staff alert contains order facts and an admin link, never the customer's bearer link. */
+export function renderOwnerOrderEmail(event: OutboxEvent): EmailMessage | null {
+  if (event.topic !== "order.placed") return null
+  const data = event.payload as Record<string, unknown>
+  const number = String(data.number)
+  return message(siteConfig.contact.email, `New order ${number}`, [
+    `A new order has been placed: ${number}.`,
+    `Total: ${rupees(Number(data.total))}.`,
+    `Payment: ${data.paymentMethod === "bank_transfer" ? "Bank transfer" : "Cash on delivery"}.`,
+    "Sign in to the admin panel to review and process it.",
+  ], { label: "View order in admin", href: `${serverSiteUrl()}/admin/orders/${encodeURIComponent(number)}` })
+}

@@ -44,7 +44,7 @@ deployment settings choose the **Next.js** preset and set:
 
 The default build uses Webpack and loads the plain JavaScript `next.config.mjs`. This is required
 because Hostinger documents a glibc incompatibility with Turbopack for Next.js 16.3.3 and newer;
-this project uses 16.4.3. The JavaScript config also avoids the TypeScript config loader that
+this project uses 16.4.5. The JavaScript config also avoids the TypeScript config loader that
 failed on Hostinger's Linux build host. The Hostinger path uses a normal Next server with installed
 dependencies and does not make a standalone copy. The start command respects the host-supplied
 `PORT`; do not pin a public listening port. Do not select `.next/standalone` or `server.js` as
@@ -228,6 +228,14 @@ Use short authenticated HTTP POSTs, not a permanent worker. Schedule outbox ever
 reservation release every minute, cart purge hourly and cleanup daily (adjust to plan minimums).
 All jobs are bounded and tolerate late/duplicate invocation. Repeated outbox calls make progress
 through a backlog; inspect failures rather than increasing batch/request duration indefinitely.
+
+New web orders queue two separate emails: the customer's confirmation and an owner alert to
+`support@soledrop.store`. The owner alert contains the order number, total, payment method and
+admin order link; it does not contain the customer's private order access token. SMTP and a
+working outbox schedule are both required for alerts while the admin panel is closed. After
+deployment, place one test order, check the support mailbox and customer mailbox, then check
+Admin → Settings → Emails, webhooks & jobs for waiting or failed events. Enable notifications
+for the support mailbox in the owner's phone email app.
 
 Store the cron secret in a private script/config, not a public URL query. Example command inside
 that private shell script, with CRON_SECRET loaded from private configuration:

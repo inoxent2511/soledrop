@@ -8,7 +8,7 @@ import { platform } from "@/server/platform"
 import { drainOutbox } from "@/server/platform/events"
 import { DeliveryDeferred } from "@/server/platform/deferred"
 
-const send = vi.hoisted(() => vi.fn(async () => {}))
+const send = vi.hoisted(() => vi.fn(async (_event?: unknown, _recipient?: string) => {}))
 vi.mock("@/server/adapters/email", () => ({ email: () => ({ sendForEvent: send }) }))
 const originalEndpoints = serverEnv.WEBHOOK_ENDPOINTS
 beforeEach(() => { resetFixtures(); send.mockReset(); send.mockResolvedValue(undefined) })
@@ -16,6 +16,22 @@ afterEach(() => { serverEnv.WEBHOOK_ENDPOINTS = originalEndpoints; vi.unstubAllG
 const worker = systemActor(STORE_ID, "jobs", ["jobs:run"])
 
 describe("independent durable outbox channels", () => {
+  it("retries a failed owner alert without resending the customer's order email", async () => withActor(worker, async () => {
+    serverEnv.WEBHOOK_ENDPOINTS = ""
+    let failOwner = true
+    send.mockImplementation(async (_event, recipient) => {
+      if (recipient === "owner" && failOwner) throw new Error("Temporary mail failure")
+    })
+    const event = await platform().enqueue(STORE_ID, "order.placed", { number: "SD10002", total: 2899900 })
+    expect(await drainOutbox()).toMatchObject({ delivered: 0, failed: 1 })
+    expect(send).toHaveBeenCalledTimes(2)
+    failOwner = false
+    db().outbox.find((row) => row.id === event.id)!.availableAt = "2000-01-01T00:00:00Z"
+    expect(await drainOutbox()).toMatchObject({ delivered: 1, failed: 0 })
+    expect(send).toHaveBeenCalledTimes(3)
+    expect(send.mock.calls.filter(([, recipient]) => recipient === "owner")).toHaveLength(2)
+    expect(send.mock.calls.filter(([, recipient]) => recipient !== "owner")).toHaveLength(1)
+  }))
   it("does not send email again when a webhook fails and the event is retried", async () => withActor(worker, async () => {
     serverEnv.WEBHOOK_ENDPOINTS = "https://local.invalid/hook|local-webhook-secret|*"
     const fetcher = vi.fn().mockResolvedValueOnce(new Response("temporary", { status: 503 })).mockResolvedValueOnce(new Response("accepted"))
