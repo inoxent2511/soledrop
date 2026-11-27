@@ -235,12 +235,13 @@ export function createAdminService(deps: Deps) {
       // several visitors. The tighter per-email and failed-password limits below
       // protect accounts; this network ceiling only stops broad password spraying.
       if (meta.ip && meta.ip !== "direct") await limit(`admin-login-ip:${meta.ip}`, 120, 300)
-      // Keep a generous pre-hash ceiling for distributed abuse, while reserving the
-      // five-attempt account allowance below for failed passwords only.
-      await limit(`admin-login-email:${email}`, 30, LOCKOUT_MINUTES * 60)
+      // A public email can be flooded by someone else. Count requests, but let a
+      // valid password reach MFA even after this ceiling; invalid attempts stop here.
+      const emailAttempts = await deps.hit(`admin-login-email:${email}`, LOCKOUT_MINUTES * 60)
       await ensureRegistry(storeId)
       const member = await repo.findMemberByEmail(storeId, email)
       const valid = await verifyPassword(password, member?.passwordHash || (await decoyHash()))
+      if (emailAttempts > 30 && (!member || !valid || member.status !== "active")) throw new DomainError("rate_limited", "Too many attempts. Please wait a few minutes and try again.", { retryAfter: LOCKOUT_MINUTES * 60 })
       if (member?.lockedUntil && Date.parse(member.lockedUntil) > clock()) {
         throw new DomainError("rate_limited", "Too many attempts. Please wait a few minutes and try again.", {
           retryAfter: Math.ceil((Date.parse(member.lockedUntil) - clock()) / 1000),

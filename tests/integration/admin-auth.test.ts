@@ -147,6 +147,14 @@ describe("staff sign-in", () => {
     }
   })
 
+  it("lets the owner reach MFA when other requests have exhausted the email ceiling", async () => {
+    await onboard("owner@example.com", "owner")
+    windows.set("admin-login-email:owner@example.com", { start: clockMs, count: 30 })
+    await expect(admin.login(STORE_ID, "owner@example.com", PASSWORD, meta)).resolves.toMatchObject({ aal: 1, needs: "verify" })
+    await expect(admin.login(STORE_ID, "owner@example.com", "wrong password!!", meta)).rejects.toMatchObject({ code: "rate_limited" })
+    expect((await repo.findMemberByEmail(STORE_ID, "owner@example.com"))?.failedLogins).toBe(0)
+  })
+
   it("does not share an IP login cap when the proxy did not provide a client address", async () => {
     await onboard("owner@example.com", "owner")
     for (let attempt = 0; attempt < 11; attempt++) {
