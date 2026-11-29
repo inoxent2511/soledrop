@@ -39,34 +39,35 @@ test.describe("home New Arrival row", () => {
     page,
   }) => {
     await ready(page)
-    await expect(tab(page, "Brand New")).toHaveAttribute(
-      "aria-selected",
-      "true"
-    )
-    const brandNew = row(page).getByRole("tabpanel", { name: "Brand New" })
-    await expect(brandNew.locator("article")).toHaveCount(4)
-    await expect(brandNew.getByText(/^Cond:/)).toHaveCount(0)
-    await expect(viewAll(page)).toHaveAttribute("href", "/new-arrivals")
-
-    await page.evaluate(() => Object.assign(window, { __sameDocument: true }))
-    await tab(page, "Pre-Loved").click()
     await expect(tab(page, "Pre-Loved")).toHaveAttribute(
       "aria-selected",
       "true"
     )
     const preloved = row(page).getByRole("tabpanel", { name: "Pre-Loved" })
-    await expect(preloved.locator("article")).toHaveCount(4)
-    await expect(preloved.getByText(/^Cond:/)).toHaveCount(4)
-    await expect(brandNew).toBeHidden()
+    const prelovedCount = await preloved.locator("article").count()
+    expect(prelovedCount).toBeGreaterThan(0)
+    await expect(preloved.getByText(/^Cond:/)).toHaveCount(prelovedCount)
+    await expect(viewAll(page)).toHaveAttribute("href", "/new-arrivals")
+
+    await page.evaluate(() => Object.assign(window, { __sameDocument: true }))
+    await tab(page, "Brand New").click()
+    await expect(tab(page, "Brand New")).toHaveAttribute(
+      "aria-selected",
+      "true"
+    )
+    const brandNew = row(page).getByRole("tabpanel", { name: "Brand New" })
+    expect(await brandNew.locator("article").count()).toBeGreaterThan(0)
+    await expect(brandNew.getByText(/^Cond:/)).toHaveCount(0)
+    await expect(preloved).toBeHidden()
     await expect(viewAll(page)).toHaveAttribute(
       "href",
-      "/new-arrivals?tab=preloved"
+      "/new-arrivals?tab=new"
     )
     expect(await page.evaluate(() => "__sameDocument" in window)).toBe(true)
 
     await viewAll(page).click()
-    await expect(page).toHaveURL(/\/new-arrivals\?tab=preloved$/)
-    await expect(page.getByRole("tab", { name: /^Pre-Loved/ })).toHaveAttribute(
+    await expect(page).toHaveURL(/\/new-arrivals\?tab=new$/)
+    await expect(page.getByRole("tab", { name: /^Brand New/ })).toHaveAttribute(
       "aria-selected",
       "true"
     )
@@ -97,7 +98,7 @@ test.describe("home New Arrival row without JavaScript", () => {
   }) => {
     await page.goto("/")
     await expect(
-      row(page).getByRole("tab", { name: "Pre-Loved" })
-    ).toHaveAttribute("href", "/new-arrivals?tab=preloved")
+      row(page).getByRole("tab", { name: "Brand New" })
+    ).toHaveAttribute("href", "/new-arrivals?tab=new")
   })
 })

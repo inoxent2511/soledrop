@@ -35,7 +35,7 @@ export const metadata: Metadata = {
  */
 export default async function NewArrivalsPage({ searchParams }: Props) {
   const params = await searchParams
-  const initialTab = first(params.tab) === "preloved" ? "preloved" : "new"
+  const initialTab = first(params.tab) === "new" ? "new" : "preloved"
   const { collection, brandNew, preloved } = await newArrivalsData()
   const cards = (page: ProductPage) => page.items.map(toCardProduct)
 

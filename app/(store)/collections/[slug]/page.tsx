@@ -14,7 +14,7 @@ type Props = { params: Promise<{ slug: string }>; searchParams: Promise<RawParam
 /** Collections with a page of their own; Sale keeps the shopper's Brand New / Pre-Loved choice (D-053). */
 const DEDICATED_PAGES: Record<string, (params: RawParams) => string> = {
   "pre-loved": () => "/pre-loved",
-  sale: (params) => ([params.kind].flat()[0] === "preloved" ? "/sale?tab=preloved" : "/sale"),
+  sale: (params) => ([params.kind].flat()[0] === "new" ? "/sale?tab=new" : "/sale"),
 }
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {

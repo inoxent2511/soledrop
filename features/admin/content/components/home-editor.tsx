@@ -10,10 +10,12 @@ import { homeInput } from "@/features/admin/content/home-schema"
 import { MediaPicker } from "@/features/admin/media/components/media-library"
 import type { HomeContent, HomeImage, HomeRecord } from "@/server/content/home-types"
 import { usesDefaultCategoryPhoto } from "@/lib/category-photo"
+import { announcementMessages } from "@/lib/announcement"
 
 export function HomeEditor({ initial, canPublish, canUpload }: { initial: HomeRecord; canPublish: boolean; canUpload: boolean }) {
   const id = useId()
   const [form, setForm] = useState(initial.content)
+  const [messages, setMessages] = useState(() => announcementMessages(initial.content.announcement))
   const [version, setVersion] = useState<string | null>(initial.updatedAt || null)
   const [picker, setPicker] = useState<"slides" | "instagram" | "category" | null>(null)
   const [replacement, setReplacement] = useState<{ kind: "slides" | "instagram" | "category"; index: number } | null>(null)
@@ -30,7 +32,7 @@ export function HomeEditor({ initial, canPublish, canUpload }: { initial: HomeRe
     setBusy(true); setError(null); setSaved(false)
     try {
       const result = await request<HomeRecord>("/api/admin/content/home", { method: "PUT", body: { content: parsed.data, expectedUpdatedAt: version } })
-      setForm(result.content); setVersion(result.updatedAt); setSaved(true)
+      setForm(result.content); setMessages(announcementMessages(result.content.announcement)); setVersion(result.updatedAt); setSaved(true)
     } catch (failure) { setError(failure instanceof ApiError ? failure.message : "Could not save. Please try again.") }
     finally { setBusy(false) }
   }
@@ -54,9 +56,14 @@ export function HomeEditor({ initial, canPublish, canUpload }: { initial: HomeRe
 
   return <div className="flex flex-col gap-5">
     <fieldset disabled={!canPublish || busy} className="flex min-w-0 flex-col gap-5">
-      <AdminCard title="Announcement strip" description="The announcement above the navigation is separate from the image banners.">
+      <AdminCard title="Announcement strip" description="Add up to three short messages. They move continuously across the top of the homepage. Leave a field empty to omit it.">
         <div className="flex flex-col gap-4">
-          <AdminField formId={id} name="announcement" label="Announcement" value={form.announcement} maxLength={300} onChange={(event) => update({ announcement: event.target.value })} />
+          {[0, 1, 2].map((index) => <AdminField key={index} formId={id} name={`announcement-${index}`} label={`Message ${index + 1}`} value={messages[index] ?? ""} maxLength={90} onChange={(event) => {
+            const next = [messages[0] ?? "", messages[1] ?? "", messages[2] ?? ""]
+            next[index] = event.target.value
+            setMessages(next)
+            update({ announcement: next.map((message) => message.trim()).filter(Boolean).join("\n") })
+          }} />)}
         </div>
       </AdminCard>
       <AdminCard title="Homepage hero text & buttons" description="These words and links stay on the left while you replace the hero photos.">

@@ -1,3 +1,5 @@
+import { defaultAnnouncementMessages } from "@/lib/announcement"
+
 /** A link in the site chrome. `href` is always an internal path. */
 export type NavLink = { label: string; href: string; tone?: "brand" }
 
@@ -93,7 +95,7 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
   },
 ]
 
-export const announcement = "🔥 NEW DROP IS LIVE — LIMITED PAIRS"
+export const announcement = defaultAnnouncementMessages.join("\n")
 export const promoBar = {
   text: "🚚 Free delivery on orders above Rs. 12,000",
   cta: "SHOP NOW",

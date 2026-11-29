@@ -24,27 +24,27 @@ test.describe("new arrivals", () => {
     await expect(page.getByRole("tab", { name: /all/i })).toHaveCount(0)
     await expect(page.getByRole("region", { name: "Filters" })).toHaveCount(0)
     await expect(page.getByRole("checkbox")).toHaveCount(0)
-    await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true")
-    expect(await cardsIn(page, "new").count()).toBeGreaterThan(0)
-    expect(await cardsIn(page, "new").count()).toBeLessThanOrEqual(12)
+    await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true")
+    expect(await cardsIn(page, "preloved").count()).toBeGreaterThan(0)
+    expect(await cardsIn(page, "preloved").count()).toBeLessThanOrEqual(12)
   })
 
   test("switching tabs swaps the pairs without a navigation", async ({ page }) => {
     await ready(page)
     await page.evaluate(() => Object.assign(window, { __sameDocument: true }))
-    await page.getByRole("tab", { name: /^Pre-Loved/ }).click()
-    await expect(page.getByRole("tab", { name: /^Pre-Loved/ })).toHaveAttribute("aria-selected", "true")
-    await expect(page.locator("#arrivals-panel-preloved")).toBeVisible()
-    await expect(page.locator("#arrivals-panel-new")).toBeHidden()
-    await expect(page).toHaveURL(/\/new-arrivals\?tab=preloved$/)
+    await page.getByRole("tab", { name: /^Brand New/ }).click()
+    await expect(page.getByRole("tab", { name: /^Brand New/ })).toHaveAttribute("aria-selected", "true")
+    await expect(page.locator("#arrivals-panel-new")).toBeVisible()
+    await expect(page.locator("#arrivals-panel-preloved")).toBeHidden()
+    await expect(page).toHaveURL(/\/new-arrivals\?tab=new$/)
     expect(await page.evaluate(() => "__sameDocument" in window)).toBe(true)
+    await page.getByRole("tab", { name: /^Pre-Loved/ }).click()
     // Every pre-loved card is a one-off: it shows its condition and links to its details.
     for (const card of await cardsIn(page, "preloved").all()) {
       await expect(card.getByText("Cond:")).toBeVisible()
     }
-    await page.getByRole("tab", { name: /^Brand New/ }).click()
     await expect(page).toHaveURL(/\/new-arrivals$/)
-    await expect(page.locator("#arrivals-panel-new")).toBeVisible()
+    await expect(page.locator("#arrivals-panel-preloved")).toBeVisible()
     expect(await page.evaluate(() => "__sameDocument" in window)).toBe(true)
   })
 
@@ -52,7 +52,7 @@ test.describe("new arrivals", () => {
     await ready(page)
     const brandNew = page.getByRole("tab", { name: /^Brand New/ })
     const preLoved = page.getByRole("tab", { name: /^Pre-Loved/ })
-    await expect(preLoved).toHaveAttribute("tabindex", "-1")
+    await expect(brandNew).toHaveAttribute("tabindex", "-1")
     await page.keyboard.press("Shift")
     await brandNew.focus()
     await page.keyboard.press("ArrowRight")
@@ -73,25 +73,22 @@ test.describe("new arrivals", () => {
     await expect(page.locator("#arrivals-panel-preloved")).toBeVisible()
   })
 
-  test("no visible count lines, and LOAD MORE agrees with the cards shown", async ({ page }) => {
+  test("a shared ?tab=new link opens the Brand New tab", async ({ page }) => {
+    await ready(page, "/new-arrivals?tab=new")
+    await expect(page.getByRole("tab", { name: /^Brand New/ })).toHaveAttribute("aria-selected", "true")
+    await expect(page.locator("#arrivals-panel-new")).toBeVisible()
+  })
+
+  test("keeps item counts for screen readers without showing pagination controls", async ({ page }) => {
     await ready(page)
     for (const id of ["new", "preloved"] as const) {
       await page.getByRole("tab", { name: id === "new" ? /^Brand New/ : /^Pre-Loved/ }).click()
       const panel = page.locator(`#arrivals-panel-${id}`)
       const total = Number((await page.getByRole("tab", { selected: true }).locator("span").first().innerText()).match(/\d+/)![0])
       const shown = await cardsIn(page, id).count()
-      // The owner removed both count lines from the screen; the "seen" line stays for screen readers only.
-      await expect(page.getByText(/^Showing \d+ of \d+/)).toHaveCount(0)
+      await expect(panel.getByText(`Showing ${shown} of ${total} pairs`)).toHaveClass(/sr-only/)
       await expect(page.getByText("Newest first")).toHaveCount(0)
-      await expect(panel.getByText(`You've seen ${shown} of ${total}`)).toHaveClass(/sr-only/)
-      const more = panel.getByRole("link", { name: "Load more" })
-      if (total > shown) {
-        await more.click()
-        await expect(cardsIn(page, id)).toHaveCount(Math.min(shown + 12, total, 24))
-        await expect(cardsIn(page, id).nth(shown).getByRole("heading").getByRole("link")).toBeFocused()
-      } else {
-        await expect(more).toHaveCount(0)
-      }
+      await expect(panel.getByRole("link", { name: "Load more" })).toHaveCount(0)
     }
   })
 
@@ -109,11 +106,11 @@ test.describe("new arrivals", () => {
 test.describe("new arrivals without JavaScript", () => {
   test.use({ javaScriptEnabled: false })
 
-  test("the tabs and LOAD MORE are links the server answers", async ({ page }) => {
+  test("the tabs remain links the server answers", async ({ page }) => {
     await page.goto("/new-arrivals")
-    await page.getByRole("tab", { name: /^Pre-Loved/ }).click()
-    await expect(page).toHaveURL(/\?tab=preloved$/)
-    await expect(page.locator("#arrivals-panel-preloved")).toBeVisible()
-    await expect(page.locator("#arrivals-panel-new")).toBeHidden()
+    await page.getByRole("tab", { name: /^Brand New/ }).click()
+    await expect(page).toHaveURL(/\?tab=new$/)
+    await expect(page.locator("#arrivals-panel-new")).toBeVisible()
+    await expect(page.locator("#arrivals-panel-preloved")).toBeHidden()
   })
 })

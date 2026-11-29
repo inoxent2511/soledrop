@@ -21,26 +21,29 @@ test.describe("sale", () => {
     await expect(tabs.nth(0)).toHaveText(/^Brand New\s*\d+/)
     await expect(tabs.nth(1)).toHaveText(/^Pre-Loved\s*\d+/)
     await expect(page.getByRole("region", { name: "Filters" })).toHaveCount(0)
-    await expect(tabs.nth(0)).toHaveAttribute("aria-selected", "true")
-    expect(await cardsIn(page, "new").count()).toBeGreaterThan(0)
+    await expect(tabs.nth(1)).toHaveAttribute("aria-selected", "true")
+    expect(await cardsIn(page, "preloved").count()).toBeGreaterThan(0)
   })
 
   test("every pair shown is marked down, and the tabs swap without a navigation", async ({ page }) => {
     await ready(page)
     await page.evaluate(() => Object.assign(window, { __sameDocument: true }))
-    for (const id of ["new", "preloved"] as const) {
-      if (id === "preloved") await page.getByRole("tab", { name: /^Pre-Loved/ }).click()
+    for (const id of ["preloved", "new"] as const) {
+      if (id === "new") await page.getByRole("tab", { name: /^Brand New/ }).click()
       const cards = cardsIn(page, id)
       expect(await cards.count()).toBeGreaterThan(0)
       for (const card of await cards.all()) await expect(card.locator("s, del")).not.toHaveCount(0)
     }
-    await expect(page).toHaveURL(/\/sale\?tab=preloved$/)
+    await expect(page).toHaveURL(/\/sale\?tab=new$/)
     expect(await page.evaluate(() => "__sameDocument" in window)).toBe(true)
   })
 
   test("the old collection URL redirects to the Sale page and keeps the tab", async ({ page }) => {
     await page.goto("/collections/sale?kind=preloved")
-    await expect(page).toHaveURL(/\/sale\?tab=preloved$/)
+    await expect(page).toHaveURL(/\/sale$/)
     await expect(page.getByRole("tab", { name: /^Pre-Loved/ })).toHaveAttribute("aria-selected", "true")
+    await page.goto("/collections/sale?kind=new")
+    await expect(page).toHaveURL(/\/sale\?tab=new$/)
+    await expect(page.getByRole("tab", { name: /^Brand New/ })).toHaveAttribute("aria-selected", "true")
   })
 })

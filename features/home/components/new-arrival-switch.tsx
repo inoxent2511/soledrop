@@ -44,15 +44,15 @@ export function NewArrivalSwitch({
   preloved: ReactNode
 }) {
   const sides: Side[] = [
-    { id: "new", label: "Brand New", viewAll: "/new-arrivals", row: brandNew },
+    { id: "new", label: "Brand New", viewAll: "/new-arrivals?tab=new", row: brandNew },
     {
       id: "preloved",
       label: "Pre-Loved",
-      viewAll: "/new-arrivals?tab=preloved",
+      viewAll: "/new-arrivals",
       row: preloved,
     },
   ]
-  const [active, setActive] = useState<Side["id"]>("new")
+  const [active, setActive] = useState<Side["id"]>("preloved")
   const tabs = useRef<(HTMLAnchorElement | null)[]>([])
   const current = sides.find((side) => side.id === active)!
 

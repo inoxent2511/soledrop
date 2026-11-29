@@ -29,7 +29,7 @@ export type KindTabsPage = {
 }
 
 const tabHref = (pathname: string, id: KindTabId) =>
-  id === "new" ? pathname : `${pathname}?tab=preloved`
+  id === "preloved" ? pathname : `${pathname}?tab=new`
 
 const isPlainClick = (event: MouseEvent) =>
   event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey

@@ -6,7 +6,7 @@ const internalLink = z.string().trim().max(300).regex(/^\/(?!\/)[^\s\\]*$/, "Use
 // records for saved local and SQL stores, including same-store ownership.
 const image = z.object({ src: z.string().regex(/^\/(?:media\/[0-9a-f-]+\.webp|images\/[\w./-]+)$/, "Choose an uploaded image"), alt: z.string().trim().max(300), width: z.number().int().positive().optional(), height: z.number().int().positive().optional(), mode: z.literal("full").optional(), href: internalLink.optional() }).refine((value) => value.mode !== "full" || Boolean(value.alt), "Describe the complete banner for screen readers")
 export const homeInput = z.object({
-  announcement: z.string().trim().max(300),
+  announcement: z.string().trim().max(300).refine((value) => value.split("\n").length <= 3, "Use up to three announcement messages."),
   heading: z.tuple([z.string().trim().max(30), z.string().trim().max(30), z.string().trim().max(30), z.string().trim().max(30)]),
   description: z.string().trim().max(600),
   buttons: z.array(z.object({ label: z.string().trim().min(1).max(40), href: internalLink })).max(2),
