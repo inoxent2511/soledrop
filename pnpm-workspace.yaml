@@ -2,8 +2,13 @@ packages: []
 
 overrides:
   minimatch@10.2.6: 11.0.1
+  flatted: 3.5.0
 
 allowBuilds:
   sharp: true
   unrs-resolver: true
   msw: false
+
+minimumReleaseAgeExclude:
+  - mysql2@3.25.0
+  - flatted@3.5.0
