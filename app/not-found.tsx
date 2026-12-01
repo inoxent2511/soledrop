@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 
+import { AnalyticsConsent } from "@/components/shared/analytics-consent"
 import { SiteFooter } from "@/components/shared/site-footer"
 import { SiteHeader } from "@/components/shared/site-header"
 import { StatusMessage, statusAction, statusActionAlt } from "@/components/shared/status-message"
@@ -31,6 +32,7 @@ export default function NotFound() {
         </StatusMessage>
       </main>
       <SiteFooter />
+      <AnalyticsConsent />
     </>
   )
 }

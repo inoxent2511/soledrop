@@ -7,6 +7,7 @@ import type { FilterOptions } from "@/features/catalog/types/filters"
 import type { MenuSection } from "@/features/navigation/types"
 import type { SuggestProduct, SuggestResponse } from "@/features/search/types"
 import { conditionLabel, formatPrice } from "@/lib/format"
+import type { HomePrelovedPick } from "@/server/content/home-types"
 import { catalog } from "@/server/catalog"
 import { CONDITION_GRADES, type ProductQuery, type ProductView } from "@/server/catalog/types"
 import { contentService } from "@/server/content"
@@ -31,22 +32,26 @@ export const getProduct = cache(async (slug: string) => catalog().getProduct(slu
 export const getCollection = cache(async (slug: string) => catalog().getCollection(currentStoreId(), slug))
 
 /** Everything the Home page lists, in one pass over the catalogue. */
-export async function homeData() {
+export async function homeData(prelovedPicks: HomePrelovedPick[] = []) {
   const service = catalog()
   const context = retailContext()
   const [newArrivals, newestPreloved, brandNew, preloved, featuredNew, featuredPreloved] = await Promise.all([
     service.queryProducts({ collection: "new-arrivals", pageSize: 5 }, context),
     // The New Arrival row's Pre-Loved side (D-075): the newest listings, as the New Arrivals page counts them.
-    service.queryProducts({ kind: "preloved", sort: "newest", pageSize: 5 }, context),
+    prelovedPicks.length ? Promise.resolve(null) : service.queryProducts({ kind: "preloved", sort: "newest", pageSize: 5 }, context),
     // Brand New Drops (D-076): the brand-new range in featured order, like Pre-Loved Drops.
     service.queryProducts({ collection: "brand-new", pageSize: 5 }, context),
     service.queryProducts({ kind: "preloved", pageSize: 5 }, context),
     service.queryProducts({ collection: "featured", kind: "new", pageSize: 1 }, context),
     service.queryProducts({ collection: "featured", kind: "preloved", pageSize: 1 }, context),
   ])
+  const pickedPreloved = prelovedPicks.length ? (await Promise.all(prelovedPicks.map(async (pick) => {
+    const product = await service.getActiveProductById(pick.id, context)
+    return product?.id === pick.id && product.kind === "preloved" && product.status === "active" && product.inStock ? product : null
+  }))).filter((product): product is ProductView => product !== null) : null
   // The Featured Drop slider: one brand-new and one pre-loved pair from the "featured" collection (D-048).
   const featured = [featuredNew.items[0], featuredPreloved.items[0]].filter((item) => item !== undefined)
-  return { newArrivals: newArrivals.items, newestPreloved: newestPreloved.items, brandNew: brandNew.items, preloved: preloved.items, featured }
+  return { newArrivals: newArrivals.items, newestPreloved: pickedPreloved ?? newestPreloved?.items ?? [], brandNew: brandNew.items, preloved: preloved.items, featured }
 }
 
 /** First batch for the New Arrivals tabs; later batches load as shoppers scroll. */

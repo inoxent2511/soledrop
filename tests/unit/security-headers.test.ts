@@ -18,6 +18,8 @@ describe("security headers", () => {
     expect(csp).toContain("default-src 'self'")
     expect(csp).toContain("frame-ancestors 'none'")
     expect(csp).toContain("object-src 'none'")
+    expect(csp).toContain("script-src 'self' 'unsafe-inline' https://www.googletagmanager.com")
+    expect(csp).toContain("connect-src 'self' https://*.google-analytics.com")
     expect(csp).not.toContain("upgrade-insecure-requests")
   })
 

@@ -21,6 +21,18 @@ export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Karachi" })
 }
 
+/** Keep the brand visible without repeating it when it is already part of the product title. */
+export function formatProductName(brand: string, title: string): string {
+  const name = title.trim()
+  const label = brand.trim()
+  if (!label) return name
+  const titleWords = name.split(/\s+/)
+  const brandWords = label.split(/\s+/)
+  return brandWords.every((word, index) => word.toLowerCase() === titleWords[index]?.toLowerCase())
+    ? name
+    : `${label} ${name}`
+}
+
 /** Condition grade slug → label, as the Condition Guide writes it ("very-good" → "Very Good"). */
 export function conditionLabel(grade: string): string {
   // Older order snapshots retain their original grade value in storage.

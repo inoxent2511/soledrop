@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation"
 import { useRef, useState, type FormEvent } from "react"
 
-import { formatPrice } from "@/lib/format"
+import { formatPrice, formatProductName } from "@/lib/format"
 
 type ProductRow = { variantId: string; productId: string; brand: string; title: string; kind: string; condition: string | null; conditionNotes: string | null; sku: string; eu: string; uk: string; available: number; unitPrice: number }
 type BasketLine = ProductRow & { quantity: number }
@@ -123,7 +123,7 @@ export function SaleForm({ initialProducts }: { initialProducts: ProductRow[] })
       <div className="mb-4 flex gap-2"><input className={field} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void search() } }} placeholder="Search product, brand or SKU" aria-label="Search products" /><button type="button" disabled={searching} onClick={() => void search()} className="rounded-md bg-foreground px-4 text-14 font-semibold text-background disabled:opacity-50">Search</button></div>
       <div className="max-h-96 divide-y divide-border overflow-y-auto">
         {products.length ? products.map((row) => <div key={row.variantId} className="flex items-center justify-between gap-3 py-3 text-14">
-          <div><strong className="block">{row.brand} {row.title}</strong><span className="text-subtle-foreground">EU {row.eu} · UK {row.uk} · {row.sku}{row.condition ? ` · ${row.condition.replaceAll("-", " ")}` : ""}</span><span className="block">{formatPrice(row.unitPrice, "PKR")} · {row.available} available</span>{row.kind === "preloved" && row.conditionNotes ? <span className="block text-subtle-foreground">Condition: {row.conditionNotes}</span> : null}</div>
+          <div><strong className="block">{formatProductName(row.brand, row.title)}</strong><span className="text-subtle-foreground">EU {row.eu} · UK {row.uk} · {row.sku}{row.condition ? ` · ${row.condition.replaceAll("-", " ")}` : ""}</span><span className="block">{formatPrice(row.unitPrice, "PKR")} · {row.available} available</span>{row.kind === "preloved" && row.conditionNotes ? <span className="block text-subtle-foreground">Condition: {row.conditionNotes}</span> : null}</div>
           <button type="button" onClick={() => add(row)} disabled={basket.find((line) => line.variantId === row.variantId)?.quantity === row.available} className="shrink-0 rounded-md border border-foreground px-3 py-2 font-semibold disabled:opacity-40">Add</button>
         </div>) : <p className="py-6 text-14 text-subtle-foreground">No available sizes match. Try another search.</p>}
       </div>
@@ -131,7 +131,7 @@ export function SaleForm({ initialProducts }: { initialProducts: ProductRow[] })
     <form method="post" onSubmit={(event) => void review(event)} className="rounded-lg border border-border bg-background p-5">
       <h2 className="mb-3 text-20 font-semibold">Sale details</h2>
       <div className="mb-5 space-y-3">{basket.length ? basket.map((line) => <div key={line.variantId} className="flex items-start justify-between gap-2 border-b border-border pb-3 text-14">
-        <div><strong className="block">{line.brand} {line.title}</strong><span>{line.kind === "new" ? "Brand New" : `Pre-Loved · ${line.condition?.replaceAll("-", " ") ?? "condition listed"}`} · EU {line.eu}</span><span className="block text-subtle-foreground">{formatPrice(line.unitPrice, "PKR")} each</span>{line.kind === "preloved" && line.conditionNotes ? <span className="block text-subtle-foreground">Condition: {line.conditionNotes}</span> : null}</div>
+        <div><strong className="block">{formatProductName(line.brand, line.title)}</strong><span>{line.kind === "new" ? "Brand New" : `Pre-Loved · ${line.condition?.replaceAll("-", " ") ?? "condition listed"}`} · EU {line.eu}</span><span className="block text-subtle-foreground">{formatPrice(line.unitPrice, "PKR")} each</span>{line.kind === "preloved" && line.conditionNotes ? <span className="block text-subtle-foreground">Condition: {line.conditionNotes}</span> : null}</div>
         <div className="flex shrink-0 items-center gap-1"><button type="button" onClick={() => quantity(line.variantId, line.quantity - 1)} aria-label={`Remove one ${line.title}`} className="rounded border px-2">−</button><span className="min-w-5 text-center">{line.quantity}</span><button type="button" onClick={() => quantity(line.variantId, line.quantity + 1)} disabled={line.quantity >= line.available} aria-label={`Add one ${line.title}`} className="rounded border px-2 disabled:opacity-40">+</button></div>
       </div>) : <p className="text-14 text-subtle-foreground">Choose a pair from the left.</p>}</div>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -163,7 +163,7 @@ export function SaleForm({ initialProducts }: { initialProducts: ProductRow[] })
           <p><strong>Customer:</strong> {customerName || "Walk-in customer"}</p>
           <div className="my-3 border-t border-dashed border-border-strong" />
           {quote.lines.map((line) => <div key={line.variantId} className="mb-2">
-            <p className="font-semibold">{line.brand} {line.title}</p>
+            <p className="font-semibold">{formatProductName(line.brand, line.title)}</p>
             <p>{line.kind === "new" ? "Brand New" : `Pre-Loved · ${line.condition?.replaceAll("-", " ") ?? "Graded"}`} · EU {line.size.eu} · {line.quantity} × {formatPrice(line.unitPrice, "PKR")}</p>
             {line.kind === "preloved" && line.conditionNotes ? <p className="text-subtle-foreground">Condition: {line.conditionNotes}</p> : null}
           </div>)}

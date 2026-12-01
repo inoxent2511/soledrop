@@ -101,7 +101,7 @@ const privacySections: LegalSection[] = [
     short: "Cookies",
     paragraphs: [
       [
-        "Essential cookies may support cart contents, checkout sessions, security, and website settings. If enabled, analytics cookies help us understand site performance, while advertising or marketing tools may measure campaigns or support relevant promotions. Details and choices should be provided in our Cookie Notice. Optional cookies and trackers will be handled in line with applicable consent requirements. Browser controls may also limit certain cookies.",
+        "Essential cookies may support cart contents, checkout sessions, security, and website settings. If enabled, analytics cookies help us understand site performance, while advertising or marketing tools may measure campaigns or support relevant promotions. You can allow or decline Google Analytics using the choice shown on this site, and change your choice through Analytics preferences in the footer. We load this optional tracker only after you allow it. Browser controls may also limit certain cookies.",
       ],
     ],
   },

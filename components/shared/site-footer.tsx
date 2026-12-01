@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 import { FacebookIcon, InstagramIcon, LogoMonoIcon, TiktokIcon } from "@/components/icons"
+import { AnalyticsPreferencesButton } from "@/components/shared/analytics-consent"
 import { Container } from "@/components/shared/container"
 import { buttonVariants } from "@/components/ui/button-variants"
 import { footerColumns, promoBar } from "@/content/navigation"
@@ -91,6 +92,7 @@ export function SiteFooter({ newsletter = false }: { newsletter?: boolean }) {
         </div>
         <div className="flex flex-col gap-5 3xl:px-0.75 3xl:pt-8">
           <hr className="border-border-strong" />
+          <AnalyticsPreferencesButton />
           <p className="text-14 font-medium text-muted-foreground md:text-16 3xl:ps-1.25">© 2026 SOLE DROP. All Rights Reserved.</p>
         </div>
       </Container>

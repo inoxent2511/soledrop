@@ -24,6 +24,9 @@ export function createFixturesCatalogRepository(): CatalogRepository {
     async getProductBySlug(storeId, slug) {
       return db().products.find((product) => product.storeId === storeId && product.slug === slug && product.status === "active") ?? null
     },
+    async getActiveProductById(storeId, id) {
+      return db().products.find((product) => product.storeId === storeId && product.id === id && product.status === "active") ?? null
+    },
     async getProductsByVariantIds(variantIds) {
       const wanted = new Set(variantIds)
       return db().products.filter((product) => product.variants.some((variant) => wanted.has(variant.id)))

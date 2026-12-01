@@ -77,6 +77,12 @@ export function createMysqlCatalogRepository(): ActorScoped<CatalogOperations> {
       const rows = await db.select().from(products).where(and(eq(products.storeId, actor.storeId), eq(products.slug, slug), eq(products.status, "active"))).limit(1)
       return (await hydrateProducts(db, actor, rows))[0] ?? null
     },
+    async getActiveProductById(actor, storeId, id) {
+      requireStore(actor, storeId)
+      const db = await database()
+      const rows = await db.select().from(products).where(and(eq(products.storeId, actor.storeId), eq(products.id, id), eq(products.status, "active"))).limit(1)
+      return (await hydrateProducts(db, actor, rows))[0] ?? null
+    },
     async getProductsByVariantIds(actor, variantIds) {
       if (!variantIds.length) return []
       const db = await database()

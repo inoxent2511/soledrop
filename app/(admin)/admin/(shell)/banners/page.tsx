@@ -13,7 +13,7 @@ export default async function BannersPage() {
   return <>
     <PageHeader title="Banners & images" description="Replace homepage hero photos while keeping its text and buttons, or upload complete artwork for inner-page banners." />
     <AdminCard title="Homepage" description="Manage the hero's shoe photos without changing its heading or buttons. Category banners, the announcement strip and Instagram photos are also managed here.">
-      <Link prefetch={false} href="/admin/content/home" className={adminButton({ tone: "primary" })}>Edit homepage banners</Link>
+      <Link prefetch={false} href="/admin/content/home" className={adminButton({ tone: "primary" })}>Edit homepage</Link>
     </AdminCard>
     <AdminCard title="Page & collection banners" description="New Arrivals, Pre-Loved, Sale and custom collections each use a complete uploaded banner image. Updating one changes every route that displays that collection.">
       <ul className="flex flex-col divide-y divide-border">

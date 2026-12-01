@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { fixtureStaff } from "@/tests/helpers/staff"
 
-import { catalogRepository, staffCatalog } from "@/server/catalog"
+import { catalog, catalogRepository, staffCatalog } from "@/server/catalog"
 import { contentRepository, staffContent } from "@/server/content"
 import { emptyHome } from "@/server/content/home-types"
 import { LocalStore } from "@/server/db/local-store"
@@ -16,6 +16,7 @@ import { createLocalTables } from "@/server/fixtures/store"
 import { restorePreviewMetadata } from "@/server/db/migrate-catalogue"
 import { mediaService } from "@/server/media"
 import { serverEnv } from "@/lib/env.server"
+import { homeData } from "@/server/storefront"
 
 const directories: string[] = []
 const temporary = () => { const directory = fs.mkdtempSync(path.join(os.tmpdir(), "soledrop-store-")); directories.push(directory); return directory }
@@ -94,12 +95,18 @@ describe("saved local store", () => {
     const image = await mediaService().upload(staff, meta, { name: "new-shoe.png", bytes }, "White shoe")
     const uploadedBytes = (await mediaService().file(image.id))!.data
     const brand = await staffCatalog().createBrand(staff, meta, "Saved brand")
-    const product = await staffCatalog().saveProduct(staff, meta, { title: "Saved shoe", slug: "saved-shoe", brandId: brand.id, kind: "new", gender: "unisex", condition: null, conditionNotes: null, description: "Uploaded through admin", images: [{ url: image.url, alt: image.alt, width: image.width, height: image.height, role: "card" }], variants: [{ sku: "LOCAL-42", size: { eu: "42", uk: "8", us: "9", cm: "27" }, weightGrams: 900, price: 100000, compareAt: null }], tags: [], collections: [], seo: {} }, {})
+    const product = await staffCatalog().saveProduct(staff, meta, { title: "Saved shoe", slug: "saved-shoe", brandId: brand.id, kind: "preloved", gender: "unisex", condition: "excellent", conditionNotes: null, description: "Uploaded through admin", images: [{ url: image.url, alt: image.alt, width: image.width, height: image.height, role: "card" }], variants: [{ sku: "LOCAL-42", size: { eu: "42", uk: "8", us: "9", cm: "27" }, weightGrams: 900, price: 100000, compareAt: null }], tags: [], collections: [], seo: {} }, {})
+    expect(await catalog().getActiveProductById(product.id, { storeId, customerGroup: null })).toBeNull()
     await staffCatalog().setStatus(staff, meta, product.id, "active", product.updatedAt)
-    const home = await staffContent().saveHome(staff, meta, { ...structuredClone(emptyHome), announcement: "Saved announcement", slides: [{ src: image.url, alt: image.alt }] }, null)
+    expect((await catalog().getActiveProductById(product.id, { storeId, customerGroup: null }))?.id).toBe(product.id)
+    await staffCatalog().adjustStock(staff, meta, product.variants[0].id, 1, "Test stock")
+    const picks = [{ id: product.id, title: product.title }]
+    const home = await staffContent().saveHome(staff, meta, { ...structuredClone(emptyHome), announcement: "Saved announcement", slides: [{ src: image.url, alt: image.alt }], newArrivalPreloved: picks }, null)
+    expect((await homeData(picks)).newestPreloved.map((item) => item.id)).toEqual([product.id])
     await closeLocalStore()
     expect((await catalogRepository().getProductBySlug(storeId, "saved-shoe"))?.title).toBe("Saved shoe")
     expect((await contentRepository().home(storeId))?.content.announcement).toBe("Saved announcement")
+    expect((await contentRepository().home(storeId))?.content.newArrivalPreloved).toEqual(picks)
     expect((await mediaService().file(image.id))?.data).toEqual(uploadedBytes)
     expect((await mediaService().file(image.id))?.data.length).toBe(image.bytes)
     await expect(mediaService().remove(staff, meta, image.id)).rejects.toMatchObject({ code: "conflict" })

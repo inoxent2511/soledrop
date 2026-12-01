@@ -26,7 +26,7 @@ export default async function HomePage() {
   const [record, brands, reviews] = await Promise.all([contentRepository().home(storeId), catalog().brands(storeId), publicReviews(1, 3)])
   const home = record?.content ?? emptyHome
   const { newArrivals, newestPreloved, brandNew, preloved, featured } =
-    await homeData()
+    await homeData(home.newArrivalPreloved ?? [])
 
   return (
     <>

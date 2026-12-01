@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 
+import { AnalyticsConsent } from "@/components/shared/analytics-consent"
 import { BackToTop } from "@/components/shared/back-to-top"
 import { SiteFooter } from "@/components/shared/site-footer"
 import { SiteHeader } from "@/components/shared/site-header"
@@ -16,6 +17,7 @@ export default function StoreLayout({ children }: { children: ReactNode }) {
       </main>
       <SiteFooter />
       <BackToTop />
+      <AnalyticsConsent />
     </>
   )
 }

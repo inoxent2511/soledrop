@@ -170,6 +170,12 @@ export function createCatalogService({ catalog, pricing, inventory, synonyms = a
       return (await enrich([product], context))[0]
     },
 
+    async getActiveProductById(id: string, context: PricingContext): Promise<ProductView | null> {
+      const product = await catalog.getActiveProductById(context.storeId, id)
+      if (!product) return null
+      return (await enrich([product], context))[0]
+    },
+
     /**
      * "You may also like": same kind, in stock first, then pairs sharing a collection with this one,
      * then the merchant's order (as the design's row follows the New Arrival order); never the product itself.

@@ -3,7 +3,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { PrintReceipt } from "@/features/admin/in-store/print-receipt"
-import { conditionLabel, formatPrice } from "@/lib/format"
+import { conditionLabel, formatPrice, formatProductName } from "@/lib/format"
 import { permissionPage } from "@/server/admin/dal"
 import { staffOrders } from "@/server/orders"
 import { isDomainError } from "@/server/shared/errors"
@@ -41,7 +41,7 @@ export default async function InStoreReceiptPage({ params }: { params: Promise<{
       <div className="my-4 border-t border-dashed border-border-strong" />
       <h2 className="mb-3 text-10 font-bold tracking-widest">ITEMS PURCHASED</h2>
       <div className="space-y-4">{order.lines.map((line) => <div key={line.id} className="text-12">
-        <strong className="block text-14">{line.brand} {line.title}</strong>
+        <strong className="block text-14">{formatProductName(line.brand, line.title)}</strong>
         <span>{line.kind === "new" ? "Brand New" : `Pre-Loved${line.condition ? ` · ${conditionLabel(line.condition)}` : ""}`} · EU {line.size.eu} · {line.sku}</span>
         {line.kind === "preloved" && order.customFields[`condition:${line.variantId}`] ? <span className="block break-words text-10">Condition noted: {String(order.customFields[`condition:${line.variantId}`])}</span> : null}
         <div className="mt-1 flex justify-between gap-3"><span>{line.quantity} × {formatPrice(line.unitPrice, "PKR")}</span><strong>{formatPrice(line.total, "PKR")}</strong></div>

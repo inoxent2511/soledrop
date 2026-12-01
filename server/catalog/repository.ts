@@ -5,6 +5,8 @@ import type { AdminProductQuery, AttributeDefinition, Brand, Collection, CustomF
 export interface CatalogOperations {
   listProducts(storeId: string): Promise<Product[]>
   getProductBySlug(storeId: string, slug: string): Promise<Product | null>
+  /** Public active-product lookup for stable homepage picks after a slug changes. */
+  getActiveProductById(storeId: string, id: string): Promise<Product | null>
   getProductsByVariantIds(variantIds: string[]): Promise<Product[]>
   listCollections(storeId: string): Promise<Collection[]>
   listBrands(storeId: string): Promise<Brand[]>

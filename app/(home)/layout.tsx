@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 
 import { AnnouncementBar } from "@/components/shared/announcement-bar"
+import { AnalyticsConsent } from "@/components/shared/analytics-consent"
 import { SiteFooter } from "@/components/shared/site-footer"
 import { SiteHeader } from "@/components/shared/site-header"
 
@@ -16,6 +17,7 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
       <SiteFooter newsletter />
+      <AnalyticsConsent />
     </>
   )
 }

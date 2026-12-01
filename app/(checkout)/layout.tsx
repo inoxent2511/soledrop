@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
 
+import { AnalyticsConsent } from "@/components/shared/analytics-consent"
 import { SiteFooter } from "@/components/shared/site-footer"
 import { SiteHeader } from "@/components/shared/site-header"
 
@@ -14,6 +15,7 @@ export default function CheckoutLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
       <SiteFooter />
+      <AnalyticsConsent />
     </>
   )
 }

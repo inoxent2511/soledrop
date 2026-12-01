@@ -65,7 +65,7 @@ export function ProductCard({
           </span>
         ) : null}
         {product.inStock ? null : (
-          <span className="absolute start-2 top-2 flex h-6 items-center rounded-xs bg-background px-2 text-xs font-bold uppercase md:start-5 md:top-5 md:h-7 md:text-14">
+          <span className="absolute start-2 top-2 flex h-6 items-center rounded-xs bg-red-700 px-2 text-xs font-bold uppercase text-white md:start-5 md:top-5 md:h-7 md:text-14">
             Sold out
           </span>
         )}

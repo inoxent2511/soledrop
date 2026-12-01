@@ -2,19 +2,19 @@ const isDev = process.env.NODE_ENV === "development"
 
 /**
  * Content Security Policy without nonces (docs/app/design-decisions.md D-033): nonces would force
- * every page to render per request and lose static/ISR caching. Scripts are same-origin only;
- * 'unsafe-inline' covers Next's inline flight data. Card payments leave the site by redirect
- * (Stripe Checkout), so no third-party script, frame or connection is allowed.
- * No `upgrade-insecure-requests`: every URL is same-origin and relative, HSTS already pins HTTPS, and
+ * every page to render per request and lose static/ISR caching. The storefront permits the
+ * opt-in Google Analytics tag and its collection endpoint; the admin retains its stricter CSP.
+ * 'unsafe-inline' covers Next's inline flight data. Card payments leave by redirect.
+ * No `upgrade-insecure-requests`: application URLs are relative and HSTS already pins HTTPS;
  * WebKit applies the upgrade even on loopback, which broke the production build served over HTTP (BUG-009).
  */
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data:",
+  "img-src 'self' blob: data: https://*.google-analytics.com",
   "font-src 'self'",
-  `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
+  `connect-src 'self' https://*.google-analytics.com${isDev ? " ws: wss:" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

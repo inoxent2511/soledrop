@@ -33,7 +33,7 @@ export function fixtureCartOwner(actor: Actor, id: string) {
 }
 
 export const catalogGuards: FixtureGuards<CatalogOperations> = {
-  listProducts: store, getProductBySlug: store, getProductsByVariantIds: publicRead,
+  listProducts: store, getProductBySlug: store, getActiveProductById: store, getProductsByVariantIds: publicRead,
   listCollections: store, listBrands: store, listAttributeDefinitions: store, listCustomFieldDefinitions: store,
   upsertProducts(actor, storeId, products) { storeGrant("products:import")(actor, storeId); requireGrant(actor, "products:write"); for (const product of products) { requireStore(actor, product.storeId); if (product.status === "active") requireGrant(actor, "products:publish") } },
   searchProducts: storeGrant("products:read"), getProductById: storeGrant("products:read"), reportProducts: storeGrant("reports:read"),

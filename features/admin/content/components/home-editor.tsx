@@ -1,11 +1,14 @@
 "use client"
 
 import { useId, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
+import Image from "next/image"
 
 import { ApiError, request } from "@/api/http"
 import { adminButton } from "@/components/admin/button"
 import { AdminCard } from "@/components/admin/card"
-import { AdminField, AdminTextarea, FormAlert } from "@/components/admin/form"
+import { adminControl, AdminField, AdminTextarea, FormAlert } from "@/components/admin/form"
+import type { CardProduct } from "@/features/catalog/types/card"
 import { homeInput } from "@/features/admin/content/home-schema"
 import { MediaPicker } from "@/features/admin/media/components/media-library"
 import type { HomeContent, HomeImage, HomeRecord } from "@/server/content/home-types"
@@ -22,6 +25,14 @@ export function HomeEditor({ initial, canPublish, canUpload }: { initial: HomeRe
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
+  const [productSearch, setProductSearch] = useState("")
+  const [submittedSearch, setSubmittedSearch] = useState("")
+  const picks = form.newArrivalPreloved ?? []
+  const searchResults = useQuery({
+    queryKey: ["home-preloved-picks", submittedSearch],
+    queryFn: ({ signal }) => request<{ items: CardProduct[] }>("/api/storefront/products?kind=preloved&q=" + encodeURIComponent(submittedSearch) + "&pageSize=12", { signal }),
+    enabled: submittedSearch.length >= 2 && picks.length < 5,
+  })
   const update = (changes: Partial<HomeContent>) => { setSaved(false); setForm((value) => ({ ...value, ...changes })) }
   const images = (kind: "slides" | "instagram") => kind === "slides" ? form.slides : form.instagram.images
   const setImages = (kind: "slides" | "instagram", rows: HomeImage[]) => update(kind === "slides" ? { slides: rows } : { instagram: { ...form.instagram, images: rows } })
@@ -35,6 +46,12 @@ export function HomeEditor({ initial, canPublish, canUpload }: { initial: HomeRe
       setForm(result.content); setMessages(announcementMessages(result.content.announcement)); setVersion(result.updatedAt); setSaved(true)
     } catch (failure) { setError(failure instanceof ApiError ? failure.message : "Could not save. Please try again.") }
     finally { setBusy(false) }
+  }
+
+  function movePick(index: number, direction: -1 | 1) {
+    const next = [...picks]
+    ;[next[index], next[index + direction]] = [next[index + direction], next[index]]
+    update({ newArrivalPreloved: next })
   }
 
   function photoList(kind: "slides" | "instagram", title: string, max: number) {
@@ -79,6 +96,29 @@ export function HomeEditor({ initial, canPublish, canUpload }: { initial: HomeRe
         </div>
       </AdminCard>
       {photoList("slides", "Hero", 10)}
+      <AdminCard title="Pre-Loved picks in New Arrival" description="Choose up to five Pre-Loved pairs for the homepage New Arrival row. Arrange them in the order you want. Leave the list empty to show the newest available pairs automatically. The New Arrivals page keeps its normal newest order.">
+        <div className="flex flex-col gap-4">
+          {picks.length ? <ol className="flex flex-col gap-2">{picks.map((pick, index) => <li key={pick.id} className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-background p-2 text-14">
+            <span className="min-w-0 flex-1 truncate font-semibold">{index + 1}. {pick.title}</span>
+            <button type="button" disabled={index === 0} onClick={() => movePick(index, -1)} className={adminButton({ tone: "secondary", size: "sm" })} aria-label={"Move " + pick.title + " up"}>Up</button>
+            <button type="button" disabled={index === picks.length - 1} onClick={() => movePick(index, 1)} className={adminButton({ tone: "secondary", size: "sm" })} aria-label={"Move " + pick.title + " down"}>Down</button>
+            <button type="button" onClick={() => update({ newArrivalPreloved: picks.filter((row) => row.id !== pick.id) })} className={adminButton({ tone: "ghost", size: "sm" })} aria-label={"Remove " + pick.title}>Remove</button>
+          </li>)}</ol> : <p className="text-14 text-subtle-foreground">Automatic: the five newest Pre-Loved pairs.</p>}
+          {picks.length ? <button type="button" onClick={() => update({ newArrivalPreloved: [] })} className={adminButton({ tone: "secondary", size: "sm" })}>Use newest pairs automatically</button> : null}
+          {picks.length < 5 ? <div className="flex flex-col gap-2">
+            <label htmlFor={id + "-preloved-search"} className="text-14 font-semibold">Find a Pre-Loved pair</label>
+            <div className="flex gap-2"><input id={id + "-preloved-search"} type="search" value={productSearch} onChange={(event) => { setProductSearch(event.target.value); setSubmittedSearch("") }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); setSubmittedSearch(productSearch.trim()) } }} placeholder="Search by shoe name or brand" className={adminControl + " min-w-0 flex-1"} /><button type="button" disabled={productSearch.trim().length < 2} onClick={() => setSubmittedSearch(productSearch.trim())} className={adminButton({ tone: "secondary", size: "sm" })}>Search</button></div>
+            {searchResults.isFetching ? <p className="text-14 text-subtle-foreground">Searching...</p> : null}
+            {searchResults.isError ? <p role="alert" className="text-14 text-destructive">Could not search products. Try again.</p> : null}
+            {submittedSearch.length >= 2 && searchResults.data?.items.length === 0 ? <p className="text-14 text-subtle-foreground">No matching pairs.</p> : null}
+            {searchResults.data?.items.length ? <ul className="max-h-80 divide-y divide-border overflow-y-auto rounded-md border border-border">{searchResults.data.items.filter((product) => !picks.some((pick) => pick.id === product.id)).map((product) => <li key={product.id} className="flex items-center gap-3 p-2">
+              {product.image ? <Image src={product.image.url} alt="" width={48} height={48} unoptimized className="size-12 rounded-md bg-surface object-cover" /> : <span className="size-12 rounded-md bg-surface" />}
+              <span className="min-w-0 flex-1 truncate text-14">{product.title}</span>
+              {product.inStock ? <button type="button" onClick={() => { update({ newArrivalPreloved: [...picks, { id: product.id, title: product.title }] }); setProductSearch(""); setSubmittedSearch("") }} className={adminButton({ tone: "secondary", size: "sm" })}>Add</button> : <span className="text-12 text-subtle-foreground">Sold out</span>}
+            </li>)}</ul> : null}
+          </div> : <p className="text-14 text-subtle-foreground">Five pairs selected. Remove one to choose another.</p>}
+        </div>
+      </AdminCard>
       <AdminCard title="Category photos" description="Upload a photo without text or buttons. The site places the category title and Explore button below it. Use a landscape image with the shoes clear near the centre.">
         <div className="flex flex-col gap-4">
           {form.categories.map((category, index) => <div key={index} className="flex flex-col gap-3 rounded-md border border-border p-3">
