@@ -57,6 +57,17 @@ const nextConfig = {
     // Merchant photos use prepared /media variants; no arbitrary remote image sources.
     remotePatterns: [],
   },
+  // Keep one canonical host for shoppers and search engines, including nested paths and queries.
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.soledrop.store" }],
+        destination: "https://soledrop.store/:path*",
+        statusCode: 301,
+      },
+    ]
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
