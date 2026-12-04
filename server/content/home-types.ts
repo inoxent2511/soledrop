@@ -6,6 +6,8 @@ export type HomeContent = {
   /** Optional on older saved homepages; an empty list keeps the automatic newest pairs. */
   newArrivalPreloved?: HomePrelovedPick[]
   announcement: string
+  /** Optional on older saved homepages; the delivery message is shown by default. */
+  deliveryAnnouncement?: string
   heading: [string, string, string, string]
   description: string
   buttons: { label: string; href: string }[]

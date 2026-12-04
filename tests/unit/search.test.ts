@@ -134,14 +134,14 @@ describe("search service (fixtures driver)", () => {
   })
 
   it("ranks trending by successful searches in the last 30 days and tops up from the curated list", async () => {
-    const now = new Date("2026-11-04T12:00:00Z")
+    const now = new Date()
     const service = createSearchService({ search: bindActor<SearchOperations>(createFixturesSearchRepository(), () => systemActor(STORE_ID, "migration", ALL_PERMISSIONS)), now: () => now })
     await service.logSearch(STORE_ID, "Air Max", 4, "overlay")
     await service.logSearch(STORE_ID, "air max", 4, "page")
     await service.logSearch(STORE_ID, "Kayano", 2, "overlay")
     await service.logSearch(STORE_ID, "nothing here", 0, "overlay")
     await service.logClick(STORE_ID, "kayano", "asics-gel-kayano-30", "overlay")
-    db().searchEvents.push({ id: crypto.randomUUID(), query: "old", normalized: "old", resultCount: 3, clickedSlug: null, source: "page", createdAt: "2026-01-01T00:00:00Z" })
+    db().searchEvents.push({ id: crypto.randomUUID(), query: "old", normalized: "old", resultCount: 3, clickedSlug: null, source: "page", createdAt: new Date(now.getTime() - 31 * 86_400_000).toISOString() })
     const trending = await service.trending(STORE_ID, ["Running", "air max"], 3)
     expect(trending.map((row) => row.query)).toEqual(["air max", "kayano", "running"])
     expect(trending[0]?.count).toBe(2)

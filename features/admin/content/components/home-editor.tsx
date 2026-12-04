@@ -13,7 +13,7 @@ import { homeInput } from "@/features/admin/content/home-schema"
 import { MediaPicker } from "@/features/admin/media/components/media-library"
 import type { HomeContent, HomeImage, HomeRecord } from "@/server/content/home-types"
 import { usesDefaultCategoryPhoto } from "@/lib/category-photo"
-import { announcementMessages } from "@/lib/announcement"
+import { announcementMessages, defaultDeliveryAnnouncement } from "@/lib/announcement"
 
 export function HomeEditor({ initial, canPublish, canUpload }: { initial: HomeRecord; canPublish: boolean; canUpload: boolean }) {
   const id = useId()
@@ -73,7 +73,7 @@ export function HomeEditor({ initial, canPublish, canUpload }: { initial: HomeRe
 
   return <div className="flex flex-col gap-5">
     <fieldset disabled={!canPublish || busy} className="flex min-w-0 flex-col gap-5">
-      <AdminCard title="Announcement strip" description="Add up to three short messages. They move continuously across the top of the homepage. Leave a field empty to omit it.">
+      <AdminCard title="Announcement strip" description="Edit up to four short messages moving across the top of the homepage. Message 4 starts with the free delivery offer. Leave a field empty to omit it.">
         <div className="flex flex-col gap-4">
           {[0, 1, 2].map((index) => <AdminField key={index} formId={id} name={`announcement-${index}`} label={`Message ${index + 1}`} value={messages[index] ?? ""} maxLength={90} onChange={(event) => {
             const next = [messages[0] ?? "", messages[1] ?? "", messages[2] ?? ""]
@@ -81,6 +81,7 @@ export function HomeEditor({ initial, canPublish, canUpload }: { initial: HomeRe
             setMessages(next)
             update({ announcement: next.map((message) => message.trim()).filter(Boolean).join("\n") })
           }} />)}
+          <AdminField formId={id} name="delivery-announcement" label="Message 4" value={form.deliveryAnnouncement ?? defaultDeliveryAnnouncement} maxLength={90} onChange={(event) => update({ deliveryAnnouncement: event.target.value })} />
         </div>
       </AdminCard>
       <AdminCard title="Homepage hero text & buttons" description="These words and links stay on the left while you replace the hero photos.">

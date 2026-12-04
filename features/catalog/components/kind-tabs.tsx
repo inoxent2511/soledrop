@@ -1,11 +1,14 @@
 "use client"
 
 import Link from "next/link"
-import { useRef, useState, type KeyboardEvent, type MouseEvent } from "react"
 
 import { buttonVariants } from "@/components/ui/button-variants"
+import { FiltersPanel } from "@/features/catalog/components/filters-panel"
 import { InfiniteProductList } from "@/features/catalog/components/infinite-product-list"
+import { hasFilters, listingHref, type ListingState } from "@/features/catalog/lib/listing-url"
 import type { CardProduct } from "@/features/catalog/types/card"
+import type { FilterOptions } from "@/features/catalog/types/filters"
+import type { ProductPage } from "@/server/catalog/types"
 import { cn } from "@/lib/utils"
 
 export type KindTabId = "new" | "preloved"
@@ -14,116 +17,82 @@ export type KindTab = {
   id: KindTabId
   label: string
   total: number
-  cards: CardProduct[]
-  pageCount: number
-  endpoint: string
   seeAllHref: string
   emptyText: string
 }
 
 export type KindTabsPage = {
   pathname: string
-  idPrefix: string
   label: string
   emptyTitle: string
 }
 
-const tabHref = (pathname: string, id: KindTabId) =>
-  id === "preloved" ? pathname : `${pathname}?tab=new`
-
-const isPlainClick = (event: MouseEvent) =>
-  event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
-
-/** Brand New / Pre-Loved tabs keep their URL selection while each list grows on scroll. */
-export function KindTabs({ page, tabs, initialTab }: {
+/** New Arrivals and Sale share the catalogue filters within each product-kind tab. */
+export function KindTabs({ page, tabs, active, state, results, filters, cards }: {
   page: KindTabsPage
   tabs: KindTab[]
-  initialTab: KindTabId
+  active: KindTabId
+  state: ListingState
+  results: ProductPage
+  filters: FilterOptions
+  cards: CardProduct[]
 }) {
-  const [active, setActive] = useState(initialTab)
-  const tabRefs = useRef<(HTMLAnchorElement | null)[]>([])
-  const tabId = (id: KindTabId) => `${page.idPrefix}-tab-${id}`
-  const panelId = (id: KindTabId) => `${page.idPrefix}-panel-${id}`
-
-  const select = (id: KindTabId) => {
-    setActive(id)
-    window.history.replaceState(window.history.state, "", tabHref(page.pathname, id))
+  const selected = tabs.find((tab) => tab.id === active)!
+  const params = new URLSearchParams(listingHref(page.pathname, state, { kind: active, page: null }).split("?")[1] ?? "")
+  params.delete("view")
+  params.set("sort", state.sort?.[0] ?? "newest")
+  params.set("pageSize", "12")
+  if (page.pathname === "/sale" || active === "new") {
+    params.set("collection", page.pathname === "/sale" ? "sale" : "new-arrivals")
   }
-
-  const onTabKeyDown = (event: KeyboardEvent<HTMLAnchorElement>, index: number) => {
-    const last = tabs.length - 1
-    const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
-    const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[
-      event.key as "ArrowRight" | "ArrowLeft"
-    ]
-    const next = event.key === "Home" ? 0 : event.key === "End" ? last
-      : step === undefined ? null : (index + step + tabs.length) % tabs.length
-    if (next === null) return
-    event.preventDefault()
-    const tab = tabs[next]
-    if (!tab) return
-    tabRefs.current[next]?.focus()
-    select(tab.id)
-  }
+  const endpoint = `/api/storefront/products?${params}`
+  const filtered = hasFilters(state)
 
   return <div className="flex flex-col gap-5 md:gap-8">
-    <div role="tablist" aria-label={page.label} className="flex rounded-full border border-border bg-background p-1 md:self-start">
-      {tabs.map((tab, index) => {
-        const selected = tab.id === active
-        return <a
+    <nav aria-label={`${page.label} product type`} className="flex rounded-full border border-border bg-background p-1 md:self-start">
+      {tabs.map((tab) => {
+        const current = tab.id === active
+        return <Link
           key={tab.id}
-          ref={(node) => { tabRefs.current[index] = node }}
-          id={tabId(tab.id)}
-          href={tabHref(page.pathname, tab.id)}
-          role="tab"
-          aria-selected={selected}
-          aria-controls={panelId(tab.id)}
-          tabIndex={selected ? 0 : -1}
-          onClick={(event) => {
-            if (!isPlainClick(event)) return
-            event.preventDefault()
-            select(tab.id)
-          }}
-          onKeyDown={(event) => onTabKeyDown(event, index)}
+          href={listingHref(page.pathname, state, {
+            kind: tab.id === "new" ? "new" : null,
+            condition: tab.id === "new" ? null : state.condition ?? null,
+          })}
+          scroll={false}
+          aria-current={current ? "page" : undefined}
           className={cn(
             "flex min-h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-14 font-bold whitespace-nowrap transition-colors sm:px-3 sm:text-16 md:min-w-50 md:flex-none md:gap-3 md:px-6 md:text-18",
-            selected ? "bg-foreground text-background" : "text-subtle-foreground hover:text-foreground",
+            current ? "bg-foreground text-background" : "text-subtle-foreground hover:text-foreground",
           )}
         >
-          {`${tab.label} `}
+          {tab.label}
           <span className={cn(
             "flex h-7 min-w-9 items-center justify-center rounded-full px-2 text-14 font-bold tabular-nums",
-            selected ? "bg-brand text-brand-foreground" : "bg-well text-subtle-foreground",
+            current ? "bg-brand text-brand-foreground" : "bg-well text-subtle-foreground",
           )}>
             {tab.total}<span className="sr-only"> pairs</span>
           </span>
-        </a>
+        </Link>
       })}
-    </div>
+    </nav>
 
-    {tabs.map((tab) => <div
-      key={tab.id}
-      id={panelId(tab.id)}
-      role="tabpanel"
-      aria-labelledby={tabId(tab.id)}
-      hidden={tab.id !== active}
-      className="flex flex-col gap-5 md:gap-8"
-    >
-      {tab.cards.length === 0 ? <div className="flex flex-col items-start gap-6 rounded-xl border-2 border-border bg-background p-8 md:p-12">
-        <p className="text-28 font-extrabold uppercase md:text-40">{page.emptyTitle}</p>
-        <p className="max-w-130 text-18 text-subtle-foreground">{tab.emptyText}</p>
-        <Link href={tab.seeAllHref} className={cn(buttonVariants({ tone: "ink-light", size: "md" }), "rounded-md")}>
-          Browse {tab.label}
+    <div className="grid items-start gap-6 lg:grid-cols-listing lg:gap-8 3xl:gap-11">
+      <FiltersPanel pathname={page.pathname} state={state} options={filters} />
+      {cards.length === 0 ? <div className="flex flex-col items-start gap-6 rounded-xl border-2 border-border bg-background p-8 md:p-12">
+        <p role="status" className="text-28 font-extrabold uppercase md:text-40">{filtered ? "No pairs found" : page.emptyTitle}</p>
+        <p className="max-w-130 text-18 text-subtle-foreground">{filtered ? "Nothing matches every filter you picked. Remove one or clear them all to see more pairs." : selected.emptyText}</p>
+        <Link href={filtered ? listingHref(page.pathname, state, { gender: null, size: null, brand: null, min: null, max: null, condition: null }) : selected.seeAllHref} className={cn(buttonVariants({ tone: "ink-light", size: "md" }), "rounded-md")}>
+          {filtered ? "Clear filters" : `Browse ${selected.label}`}
         </Link>
       </div> : <InfiniteProductList
-        initialItems={tab.cards}
-        initialPage={1}
-        initialPageCount={tab.pageCount}
-        initialTotal={tab.total}
-        endpoint={tab.endpoint}
-        active={tab.id === active}
-        className="catalog-card-grid catalog-feature-grid grid w-full grid-cols-1 gap-3 sm:grid-cols-2 md:gap-5 lg:grid-cols-3 xl:grid-cols-4"
+        key={endpoint}
+        initialItems={cards}
+        initialPage={results.page}
+        initialPageCount={results.pageCount}
+        initialTotal={results.total}
+        endpoint={endpoint}
+        className="catalog-card-grid grid w-full grid-cols-1 gap-3 sm:grid-cols-2 md:gap-5 xl:grid-cols-3 2xl:grid-cols-4"
       />}
-    </div>)}
+    </div>
   </div>
 }

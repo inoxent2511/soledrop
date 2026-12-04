@@ -8,6 +8,7 @@ const image = z.object({ src: z.string().regex(/^\/(?:media\/[0-9a-f-]+\.webp|im
 export const homeInput = z.object({
   newArrivalPreloved: z.array(z.object({ id: z.uuid(), title: z.string().trim().min(1).max(160) })).max(5).refine((rows) => new Set(rows.map((row) => row.id)).size === rows.length, "Choose each pair only once").default([]),
   announcement: z.string().trim().max(300).refine((value) => value.split("\n").length <= 3, "Use up to three announcement messages."),
+  deliveryAnnouncement: z.string().trim().max(90).optional(),
   heading: z.tuple([z.string().trim().max(30), z.string().trim().max(30), z.string().trim().max(30), z.string().trim().max(30)]),
   description: z.string().trim().max(600),
   buttons: z.array(z.object({ label: z.string().trim().min(1).max(40), href: internalLink })).max(2),

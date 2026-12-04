@@ -4,6 +4,8 @@ export const defaultAnnouncementMessages = [
   "FIND YOUR PERFECT PAIR",
 ] as const
 
+export const defaultDeliveryAnnouncement = "🚚 FREE DELIVERY ON ORDERS ABOVE RS. 12,000"
+
 const legacyAnnouncement = "🔥 NEW DROP IS LIVE — LIMITED PAIRS"
 
 export function announcementMessages(value: string): string[] {

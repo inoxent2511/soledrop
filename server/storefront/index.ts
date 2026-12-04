@@ -58,16 +58,8 @@ export async function homeData(prelovedPicks: HomePrelovedPick[] = []) {
 export const ARRIVALS_LIMIT = 12
 
 /** The New Arrivals page: its banner collection and the newest brand-new and pre-loved pairs. */
-export async function newArrivalsData() {
-  const service = catalog()
-  const context = retailContext()
-  const [collection, brandNew, preloved] = await Promise.all([
-    getCollection("new-arrivals"),
-    service.queryProducts({ collection: "new-arrivals", kind: "new", sort: "newest", pageSize: ARRIVALS_LIMIT }, context),
-    // One-off pre-loved pairs never join the new-arrivals collection (D-045): the newest listings are the arrivals.
-    service.queryProducts({ kind: "preloved", sort: "newest", pageSize: ARRIVALS_LIMIT }, context),
-  ])
-  return { collection, brandNew, preloved }
+export async function newArrivalsData(kind: "new" | "preloved", query: ProductQuery) {
+  return tabbedListingData("new-arrivals", kind, query, ARRIVALS_LIMIT)
 }
 
 /** First batch for the Sale tabs; later batches load as shoppers scroll. */
@@ -77,15 +69,36 @@ export const SALE_LIMIT = 12
  * The Sale page (D-053): the rule-based "sale" collection (any pair whose compare-at price is above
  * its price, new or pre-loved), split into its brand-new and pre-loved pairs, newest first.
  */
-export async function saleData() {
+export async function saleData(kind: "new" | "preloved", query: ProductQuery) {
+  return tabbedListingData("sale", kind, query, SALE_LIMIT)
+}
+
+/** Keep each tab's count unfiltered while the selected tab uses the shared catalogue filters. */
+async function tabbedListingData(scope: "new-arrivals" | "sale", kind: "new" | "preloved", query: ProductQuery, pageSize: number) {
+  const collectionFor = (selected: "new" | "preloved") =>
+    scope === "sale" || selected === "new" ? scope : undefined
+  const activeQuery = { ...query, collection: collectionFor(kind), kind, sort: query.sort ?? "newest", page: 1, pageSize } as ProductQuery
+  const otherKind = kind === "new" ? "preloved" : "new"
+  const baseQuery = (selected: "new" | "preloved"): ProductQuery =>
+    ({ collection: collectionFor(selected), kind: selected, sort: "newest", page: 1, pageSize: 1 })
+  const hasSelection = Boolean(query.gender?.length || query.sizes?.length || query.brands?.length ||
+    query.condition?.length || query.priceMin !== undefined || query.priceMax !== undefined)
   const service = catalog()
   const context = retailContext()
-  const [collection, brandNew, preloved] = await Promise.all([
-    getCollection("sale"),
-    service.queryProducts({ collection: "sale", kind: "new", sort: "newest", pageSize: SALE_LIMIT }, context),
-    service.queryProducts({ collection: "sale", kind: "preloved", sort: "newest", pageSize: SALE_LIMIT }, context),
+  const [collection, active, other, activeBase] = await Promise.all([
+    getCollection(scope),
+    resultsWithFilters(activeQuery),
+    service.queryProducts(baseQuery(otherKind), context),
+    hasSelection ? service.queryProducts(baseQuery(kind), context) : Promise.resolve(null),
   ])
-  return { collection, brandNew, preloved }
+  const activeTotal = activeBase?.total ?? active.results.total
+  return {
+    collection,
+    results: active.results,
+    filters: active.filters,
+    brandNewTotal: kind === "new" ? activeTotal : other.total,
+    prelovedTotal: kind === "preloved" ? activeTotal : other.total,
+  }
 }
 
 /** Collections served by a page of their own instead of /collections/<slug>. */

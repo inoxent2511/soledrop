@@ -1,12 +1,12 @@
 import { contentRepository } from "@/server/content"
 import { currentStoreId } from "@/server/db/driver"
-import { announcementMessages } from "@/lib/announcement"
+import { announcementMessages, defaultDeliveryAnnouncement } from "@/lib/announcement"
 
 /** The lime strip above the header on Home. */
 export async function AnnouncementBar() {
-  const announcement = (await contentRepository().home(currentStoreId()))?.content.announcement
-  if (!announcement) return null
-  const messages = announcementMessages(announcement)
+  const content = (await contentRepository().home(currentStoreId()))?.content
+  if (!content) return null
+  const messages = [...announcementMessages(content.announcement), content.deliveryAnnouncement ?? defaultDeliveryAnnouncement].filter(Boolean)
   if (!messages.length) return null
   return (
     <div className="flex min-h-8 items-center overflow-hidden bg-brand py-1 text-12 font-semibold text-brand-foreground md:min-h-9 md:text-14" aria-label="Store announcements">
