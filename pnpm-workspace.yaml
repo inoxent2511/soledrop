@@ -1,7 +1,8 @@
 packages: []
 
 overrides:
-  minimatch@10.2.6: 11.0.8
+  minimatch@10.2.6: 11.0.10
+  js-yaml: 4.3.3
   flatted: 3.5.0
   cross-spawn: 7.1.2
   undici: 7.30.4
@@ -12,7 +13,8 @@ allowBuilds:
   msw: false
 
 minimumReleaseAgeExclude:
-  - minimatch@11.0.8
+  - minimatch@11.0.10
+  - js-yaml@4.3.3
   - mysql2@3.26.0
   - cross-spawn@7.1.2
   - undici@7.30.4
