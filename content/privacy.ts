@@ -184,7 +184,7 @@ export const privacyDocument: LegalDocument = {
     short: "Updates & contact",
     paragraphs: [
       [
-        "We may update this page to reflect business, legal, or technology changes. We will show the latest effective date above. For questions, contact: ",
+        "We may update this page to reflect business, legal, or technology changes. For questions, contact: ",
         { field: "privacyEmail" },
         ", ",
         { field: "contactNumber" },

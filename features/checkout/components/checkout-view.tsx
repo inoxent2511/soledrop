@@ -38,7 +38,7 @@ const FIELD_ORDER: Field[] = ["email", ...ADDRESS_FIELDS.map((field) => field.na
 
 const control =
   "w-full rounded-lg border border-control-border bg-background px-4 text-16 transition-[border-color,box-shadow] hover:border-foreground/50 focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/20 aria-invalid:border-destructive aria-invalid:focus:border-destructive aria-invalid:focus:ring-destructive/20 md:text-18"
-const card = "flex flex-col gap-5 rounded-xl bg-background p-4 outline-1 outline-border-strong md:gap-6 md:p-7"
+const card = "flex flex-col gap-4 rounded-xl bg-background p-4 outline-1 outline-border-strong sm:gap-5 md:gap-6 md:p-7"
 const option =
   "flex cursor-pointer items-start gap-4 rounded-lg border-2 border-control-border p-4 transition-colors hover:border-foreground has-checked:border-foreground has-checked:bg-brand-tint has-disabled:cursor-not-allowed has-disabled:opacity-60 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring md:p-5"
 const deliveryOption =
@@ -263,18 +263,18 @@ export function CheckoutView({ context }: { context: CheckoutContext }) {
 
   return (
     <div className="bg-surface">
-      <Container className="flex flex-col gap-6 pt-7 pb-12 md:gap-8 md:pt-10 md:pb-20">
+      <Container className="flex flex-col gap-4 pt-5 pb-10 sm:gap-6 sm:pt-7 sm:pb-12 md:gap-8 md:pt-10 md:pb-20">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h1 className="font-display text-34 leading-none font-extrabold uppercase md:text-50">Checkout</h1>
+          <h1 className="font-display text-28 leading-none font-extrabold uppercase sm:text-34 md:text-50">Checkout</h1>
           <Link href="/cart" className="flex min-h-11 items-center gap-2 text-16 font-bold underline-offset-4 hover:underline md:text-18">
             <ArrowRightIcon className="h-auto w-4 rotate-180 rtl:rotate-0" />
             Back to bag
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-cart lg:gap-5">
+        <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 lg:grid-cols-cart lg:gap-5">
           {/* The summary holds its own promotion-code form, so it sits beside this form, not inside it; Place order submits this one by id. */}
-          <form id={`${id}-form`} method="post" inert={!hydrated} noValidate onSubmit={onSubmit} aria-busy={busy} aria-label="Checkout details" className="flex min-w-0 flex-col gap-5 lg:me-12">
+          <form id={`${id}-form`} method="post" inert={!hydrated} noValidate onSubmit={onSubmit} aria-busy={busy} aria-label="Checkout details" className="flex min-w-0 flex-col gap-4 sm:gap-5 lg:me-12">
             <Section title="Contact" number={1}>
               {context.customer ? (
                 <p className="text-18 md:text-20">
@@ -334,9 +334,9 @@ export function CheckoutView({ context }: { context: CheckoutContext }) {
                 </fieldset>
               ) : null}
 
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid gap-3 sm:gap-5 sm:grid-cols-2">
                 {ADDRESS_FIELDS.map((field) => (
-                  <div key={field.name} className={cn("flex flex-col gap-2.5", field.wide && "sm:col-span-2")}>
+                  <div key={field.name} className={cn("flex flex-col gap-1.5 sm:gap-2.5", field.wide && "sm:col-span-2")}>
                     <label htmlFor={`${id}-${field.name}`} className="text-16 font-bold md:text-18">
                       {field.label}
                     </label>
@@ -354,7 +354,7 @@ export function CheckoutView({ context }: { context: CheckoutContext }) {
                             requoteForAddress(next)
                           }}
                           {...described("province")}
-                          className={cn(control, "h-14 appearance-none pe-12")}
+                          className={cn(control, "h-12 appearance-none pe-12 sm:h-14")}
                         >
                           <option value="">Choose…</option>
                           {PROVINCES.map((province) => (
@@ -376,7 +376,7 @@ export function CheckoutView({ context }: { context: CheckoutContext }) {
                           onChange={(event) => set(field.name, event.target.value)}
                           onBlur={field.name === "city" ? () => requoteForAddress(values) : undefined}
                           {...described(field.name)}
-                          className={cn(control, "h-14", field.name === "phone" && "pe-14")}
+                          className={cn(control, "h-12 sm:h-14", field.name === "phone" && "pe-14")}
                         />
                         {field.name === "phone" ? (
                           <FieldPurposeHint label="Why we ask for your mobile number">
@@ -556,7 +556,7 @@ export function CheckoutView({ context }: { context: CheckoutContext }) {
 function Section({ title, number, children }: { title: string; number: number; children: ReactNode }) {
   return (
     <section aria-labelledby={`checkout-step-${number}`} className={card}>
-      <h2 id={`checkout-step-${number}`} className="flex items-center gap-2.5 text-22 font-bold md:gap-3 md:text-26">
+      <h2 id={`checkout-step-${number}`} className="flex items-center gap-2.5 text-18 font-bold sm:text-22 md:gap-3 md:text-26">
         <span aria-hidden="true" className="flex size-8 items-center justify-center rounded-full bg-brand text-16 text-brand-foreground md:size-9 md:text-18">
           {number}
         </span>

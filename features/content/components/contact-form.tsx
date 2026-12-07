@@ -20,7 +20,7 @@ const fields: { name: Field; label: string; type?: string; autoComplete?: string
 ]
 
 const control =
-  "w-full rounded-lg border-2 border-control-border bg-background px-4 text-18 transition-colors hover:border-foreground focus-visible:border-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-destructive"
+  "w-full rounded-lg border-2 border-control-border bg-background px-4 text-16 transition-colors hover:border-foreground focus-visible:border-foreground focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:border-destructive md:text-18"
 
 /**
  * "Send a message" (screen 06). Validates on submit with the same schema the API uses, shows each
@@ -77,7 +77,7 @@ export function ContactForm() {
   }
 
   return (
-    <form method="post" noValidate onFocusCapture={warmSchema} onSubmit={onSubmit} aria-busy={!hydrated || busy || contact.isPending} className="flex flex-col gap-6 md:gap-10.5">
+    <form method="post" noValidate onFocusCapture={warmSchema} onSubmit={onSubmit} aria-busy={!hydrated || busy || contact.isPending} className="flex flex-col gap-5 sm:gap-6 md:gap-10.5">
       {fields.map((field) => {
         const inputId = `${id}-${field.name}`
         const error = errors[field.name]
@@ -90,13 +90,13 @@ export function ContactForm() {
         }
         return (
           <div key={field.name} className="flex flex-col gap-2.5">
-            <label htmlFor={inputId} className="text-18 font-bold md:text-20">
+            <label htmlFor={inputId} className="text-16 font-bold sm:text-18 md:text-20">
               {field.label}
             </label>
             {field.multiline ? (
-              <textarea {...shared} rows={4} maxLength={2000} className={cn(control, "h-35 resize-y py-3")} />
+              <textarea {...shared} rows={4} maxLength={2000} className={cn(control, "h-28 resize-y py-3 sm:h-35")} />
             ) : (
-              <input {...shared} type={field.type ?? "text"} className={cn(control, "h-14 md:h-15")} />
+              <input {...shared} type={field.type ?? "text"} className={cn(control, "h-12 sm:h-14 md:h-15")} />
             )}
             {error ? (
               <p id={`${inputId}-error`} className="text-16 font-medium text-destructive">

@@ -6,7 +6,6 @@ import { PageBand } from "@/components/shared/page-band"
 import { Blocks } from "@/features/content/components/block-registry"
 import { AboutSoleDrop } from "@/features/content/components/about-sole-drop"
 import { OurStory } from "@/features/content/components/our-story"
-import { formatDate } from "@/lib/format"
 import { cardImage } from "@/server/catalog/types"
 import { catalog } from "@/server/catalog"
 import { currentStoreId } from "@/server/db/driver"
@@ -98,7 +97,6 @@ export default async function ContentPage({ params }: Props) {
       <Container className="flex justify-center pt-10 pb-20 md:pt-16 md:pb-28">
         <article className="flex w-full max-w-200 flex-col gap-8">
           <Blocks blocks={page.blocks} />
-          <p className="border-t border-border pt-6 text-16 text-subtle-foreground">Last updated {formatDate(page.updatedAt)}</p>
         </article>
       </Container>
     </>

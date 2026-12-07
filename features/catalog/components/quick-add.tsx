@@ -47,7 +47,7 @@ export function QuickAdd({ product, compact = false }: { product: CardProduct; c
     <>
       <fieldset className={cn("flex min-h-9 flex-col gap-2", compact && "max-sm:min-h-8 max-sm:gap-1")} aria-describedby={error ? `${id}-error` : undefined}>
         <legend className="sr-only">Size (EU) for {product.title}</legend>
-        <div className={cn("flex flex-wrap gap-2", compact && "max-sm:flex-nowrap max-sm:gap-1 max-sm:overflow-x-auto max-sm:py-0.5")}>
+        <div className={cn("flex flex-wrap gap-2", compact && "max-sm:flex-nowrap max-sm:gap-1 max-sm:overflow-x-auto max-sm:px-1 max-sm:py-1")}>
           {product.sizes.map((size) => (
             <label key={size.variantId} className={cn("relative shrink-0", !size.available && "cursor-not-allowed")}>
               <input

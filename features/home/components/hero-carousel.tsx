@@ -63,7 +63,7 @@ export function HeroCarousel({ slides, initial = 0 }: { slides: HeroSlide[]; ini
         })}
       </div>
       {slides.length > 1 ? (
-        <div className="flex h-10 items-center justify-center gap-3.5 bg-foreground">
+        <div className="flex h-8 items-center justify-center gap-3.5 bg-foreground sm:h-10">
           {slides.map((slide, index) => (
             <button
               key={`${slide.src}-${index}`}

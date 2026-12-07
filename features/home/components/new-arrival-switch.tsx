@@ -79,8 +79,8 @@ export function NewArrivalSwitch({
   }
 
   return (
-    <div className="flex flex-col gap-5 md:gap-7">
-      <div className="flex flex-col gap-3 md:gap-4">
+    <div className="flex flex-col gap-4 sm:gap-5 md:gap-7">
+      <div className="flex flex-col gap-2 sm:gap-3 md:gap-4">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <SectionTitle id={titleId}>New Arrival</SectionTitle>
           <Link

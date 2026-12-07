@@ -58,18 +58,18 @@ export function AboutSoleDrop({ page, brandNewImage, preLovedImage, brands }: Pr
     <div className="overflow-hidden bg-background">
       <section aria-labelledby="about-title" className="relative overflow-hidden bg-foreground text-background">
         <div className="pointer-events-none absolute -top-24 -end-28 size-72 rounded-full border border-brand/25 md:size-120" aria-hidden="true" />
-        <Container className="relative grid items-center gap-9 py-12 sm:py-16 lg:min-h-136 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12 lg:py-16">
+        <Container className="relative grid items-center gap-7 py-9 sm:gap-9 sm:py-16 lg:min-h-136 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12 lg:py-16">
           <div className="relative z-10 max-w-180">
             <p className="mb-4 flex items-center gap-3 text-xs font-bold tracking-[0.2em] text-brand uppercase md:text-sm">
               <span className="h-px w-8 bg-brand" aria-hidden="true" /> {page.title}
             </p>
-            <h1 id="about-title" className="font-display text-[clamp(2.75rem,4.7vw,4.5rem)] leading-[1.02] font-black tracking-[-0.045em] uppercase">
+            <h1 id="about-title" className="font-display text-[clamp(2.35rem,9vw,2.8rem)] leading-[1.02] font-black tracking-[-0.045em] uppercase sm:text-[clamp(2.75rem,4.7vw,4.5rem)]">
               <span className="block">Great shoes.</span>
               <span className="block">Better prices.</span>
               <span className="block text-brand">Fresh steps.</span>
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-white/75 md:text-lg">{page.description}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <p className="mt-4 max-w-xl text-sm leading-6 text-white/75 sm:mt-6 sm:text-base sm:leading-relaxed md:text-lg">{page.description}</p>
+            <div className="mt-6 flex flex-wrap gap-2 sm:mt-8 sm:gap-3">
               <Link href="/new-arrivals" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-brand px-5 text-sm font-bold text-brand-foreground uppercase transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
                 Explore the collection <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
@@ -104,7 +104,7 @@ export function AboutSoleDrop({ page, brandNewImage, preLovedImage, brands }: Pr
         </Container>
       </section>
 
-      <section aria-labelledby="about-story" className="py-14 md:py-20">
+      <section aria-labelledby="about-story" className="py-10 sm:py-14 md:py-20">
         <Container className="grid items-center gap-9 lg:grid-cols-2 lg:gap-16">
           <div className="grid grid-cols-[1.08fr_0.92fr] items-end gap-3 sm:gap-5">
             <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-surface-sunken">
@@ -125,7 +125,7 @@ export function AboutSoleDrop({ page, brandNewImage, preLovedImage, brands }: Pr
         </Container>
       </section>
 
-      <section aria-labelledby="about-collections" className="bg-surface py-14 md:py-20">
+      <section aria-labelledby="about-collections" className="bg-surface py-10 sm:py-14 md:py-20">
         <Container>
           <div className="max-w-2xl">
             <p className="text-xs font-bold tracking-[0.2em] text-subtle-foreground uppercase">Find your fit</p>
@@ -134,13 +134,12 @@ export function AboutSoleDrop({ page, brandNewImage, preLovedImage, brands }: Pr
           </div>
           <div className="mt-8 grid gap-5 lg:grid-cols-2 lg:gap-7">
             {[
-              { title: "Brand new", text: "Fresh pairs, ready for their first outing.", href: "/collections/brand-new", image: brandNewImage, number: "01" },
-              { title: "Pre-loved", text: "Individual pairs with more life to give.", href: "/pre-loved", image: preLovedImage, number: "02" },
+              { title: "Brand new", text: "Fresh pairs, ready for their first outing.", href: "/collections/brand-new", image: brandNewImage },
+              { title: "Pre-loved", text: "Individual pairs with more life to give.", href: "/pre-loved", image: preLovedImage },
             ].map((item) => (
               <Link key={item.title} href={item.href} className="group overflow-hidden rounded-2xl border border-border bg-background transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand motion-reduce:transform-none">
                 <div className="relative aspect-[16/9] overflow-hidden bg-surface sm:aspect-[2/1]">
                   <ShoeImage image={item.image} sizes="(min-width: 1024px) 44vw, 90vw" className="p-3 transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transform-none" />
-                  <span className="absolute top-4 start-4 rounded-full bg-foreground px-3 py-1 text-xs font-bold text-brand">{item.number} / COLLECTION</span>
                 </div>
                 <div className="flex items-center justify-between gap-4 p-5 sm:p-6">
                   <div><h3 className="text-xl font-bold uppercase sm:text-2xl">{item.title}</h3><p className="mt-1 text-sm text-subtle-foreground sm:text-base">{item.text}</p></div>
@@ -152,7 +151,7 @@ export function AboutSoleDrop({ page, brandNewImage, preLovedImage, brands }: Pr
         </Container>
       </section>
 
-      <section aria-labelledby="about-quality" className="py-14 md:py-20">
+      <section aria-labelledby="about-quality" className="py-10 sm:py-14 md:py-20">
         <Container>
           <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
             <div>
@@ -189,7 +188,7 @@ export function AboutSoleDrop({ page, brandNewImage, preLovedImage, brands }: Pr
       </section>
 
       {brands.length ? (
-        <section aria-labelledby="about-brands" className="bg-surface py-14 md:py-18">
+        <section aria-labelledby="about-brands" className="bg-surface py-10 sm:py-14 md:py-18">
           <Container>
             <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-bold tracking-[0.2em] text-subtle-foreground uppercase">Explore more</p><h2 id="about-brands" className="mt-2 font-display text-3xl font-extrabold uppercase md:text-4xl">Brands you love</h2></div><p className="text-sm text-subtle-foreground">Browse the brands currently in our catalogue.</p></div>
             <ul className="mt-7 flex flex-wrap gap-2.5">
@@ -201,16 +200,16 @@ export function AboutSoleDrop({ page, brandNewImage, preLovedImage, brands }: Pr
         </section>
       ) : null}
 
-      <section aria-labelledby="about-mission" className="py-14 md:py-20">
+      <section aria-labelledby="about-mission" className="py-10 sm:py-14 md:py-20">
         <Container className="grid items-center gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
-          <div className="flex min-h-64 items-center justify-center overflow-hidden rounded-2xl bg-brand p-8 text-center md:min-h-80">
+          <div className="flex min-h-48 items-center justify-center overflow-hidden rounded-2xl bg-brand p-6 text-center sm:min-h-64 sm:p-8 md:min-h-80">
             <div><PackageCheck aria-hidden="true" className="mx-auto size-12 stroke-[1.5]" /><p className="mt-5 font-display text-4xl leading-none font-black tracking-tight uppercase md:text-6xl">More life.<br />More miles.</p></div>
           </div>
           <div><p className="text-xs font-bold tracking-[0.2em] text-subtle-foreground uppercase">Our mission</p><h2 id="about-mission" className="mt-3 font-display text-3xl font-extrabold tracking-tight uppercase md:text-5xl">A better way to find your next pair.</h2><p className="mt-5 max-w-2xl text-base leading-7 text-subtle-foreground md:text-lg md:leading-8">{aboutCopy(page.blocks, "mission")}</p><div className="mt-6 flex items-center gap-3 text-sm font-semibold"><span className="flex size-8 items-center justify-center rounded-full bg-brand"><Check aria-hidden="true" className="size-4" /></span> Shop with clearer choices.</div></div>
         </Container>
       </section>
 
-      <section aria-labelledby="about-next-step" className="bg-foreground py-14 text-center text-background md:py-20">
+      <section aria-labelledby="about-next-step" className="bg-foreground py-10 text-center text-background sm:py-14 md:py-20">
         <Container className="flex flex-col items-center"><p className="text-xs font-bold tracking-[0.2em] text-brand uppercase">Your next step starts here</p><h2 id="about-next-step" className="mt-3 font-display text-4xl font-black tracking-tight uppercase md:text-6xl">New finds. <span className="text-brand">Fresh steps.</span></h2><p className="mt-4 max-w-2xl text-base leading-7 text-white/70 md:text-lg">From everyday essentials to the pair you have been looking for, find your fit at Sole Drop.</p><div className="mt-7 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row"><Link href="/new-arrivals" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-brand px-6 text-sm font-bold text-foreground uppercase hover:bg-white">Shop new arrivals <ArrowRight aria-hidden="true" className="size-4" /></Link><Link href="/pre-loved" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/50 px-6 text-sm font-bold text-white uppercase hover:border-brand hover:text-brand">Explore pre-loved</Link></div></Container>
       </section>
     </div>

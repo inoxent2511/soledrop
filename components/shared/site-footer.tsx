@@ -23,7 +23,7 @@ export function SiteFooter({ newsletter = false }: { newsletter?: boolean }) {
   return (
     <footer className="bg-foreground text-background">
       {newsletter ? (
-        <section aria-labelledby="newsletter-title" className="flex flex-col items-center gap-3 px-4 pt-10 pb-10 text-center md:pt-16 md:pb-18">
+        <section aria-labelledby="newsletter-title" className="flex flex-col items-center gap-3 px-4 pt-8 pb-8 text-center sm:pt-10 sm:pb-10 md:pt-16 md:pb-18">
           <p className="flex h-9 items-center bg-brand px-3 text-14 font-extrabold text-brand-foreground md:h-12 md:text-18">STAY CONNECTED</p>
           <h2 id="newsletter-title" className="text-28 font-black uppercase md:text-44">
             Stay in the drop
@@ -46,9 +46,9 @@ export function SiteFooter({ newsletter = false }: { newsletter?: boolean }) {
         </Container>
       </div>
 
-      <Container className="flex flex-col gap-8 pt-10 pb-8 md:pt-14">
+      <Container className="flex flex-col gap-6 pt-8 pb-6 sm:gap-8 sm:pt-10 sm:pb-8 md:pt-14">
         {/* Explicit minmax(0, 1fr) tracks: an implicit auto track grew to the address's min-content at 320 px. */}
-        <div className="grid grid-cols-2 gap-x-5 gap-y-8 md:gap-10 xl:grid-cols-4 3xl:grid-cols-footer 3xl:gap-0">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-6 sm:gap-y-8 md:gap-10 xl:grid-cols-4 3xl:grid-cols-footer 3xl:gap-0">
           <div className="col-span-2 flex max-w-130 flex-col items-start gap-4 xl:col-span-1 3xl:gap-0">
             <Link href="/" aria-label={`${siteConfig.name} — home`} className="flex">
               <LogoMonoIcon className="h-auto w-48 md:w-56" />

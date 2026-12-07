@@ -205,7 +205,7 @@ const termsSections: LegalSection[] = [
     short: "Website changes",
     paragraphs: [
       [
-        "We may improve products, prices, services, and website content. Policy changes will be published with a new effective date and will not retroactively remove rights attached to an already accepted order. Couriers, hosting services, payment providers, and other external services may have their own terms and availability. We are responsible for our own obligations under applicable law.",
+        "We may improve products, prices, services, and website content. Changes to these terms will be published on this page and will not retroactively remove rights attached to an already accepted order. Couriers, hosting services, payment providers, and other external services may have their own terms and availability. We are responsible for our own obligations under applicable law.",
       ],
     ],
   },

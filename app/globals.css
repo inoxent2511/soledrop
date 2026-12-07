@@ -108,6 +108,27 @@
   }
 }
 
+/* Phone home rows show two cards at a time and let the remaining pairs scroll into view. */
+@media (max-width: 639.98px) {
+  .home-product-row {
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 10px) / 2);
+    grid-template-columns: none;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 2px;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .home-product-row::-webkit-scrollbar {
+    display: none;
+  }
+}
+@media (max-width: 359.98px) {
+  .home-product-row {
+    grid-auto-columns: calc(100% - 2px);
+  }
+}
+
 /* Home rows align with the section heading; wide screens have room for five cards. */
 @media (min-width: 1280px) {
   .home-product-row {

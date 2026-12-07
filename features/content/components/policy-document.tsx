@@ -612,10 +612,6 @@ export function PolicyDocument({
       <SectionMenu document={document} onPhone={false} />
       <div className="flex min-w-0 flex-col gap-6 md:gap-8">
         <div className="flex flex-col gap-5 rounded-xl bg-background p-6 md:p-10">
-          <p className="w-fit rounded-full bg-surface px-4 py-2 text-14 font-bold uppercase md:text-16">
-            Effective date:{" "}
-            <FieldValue field="effectiveDate" context={context} tone="light" />
-          </p>
           <Paragraph
             runs={document.intro}
             context={context}

@@ -71,13 +71,13 @@ export function ListingToolbar({
   return (
     <div
       className={cn(
-        "flex items-start justify-end gap-5.75 3xl:pe-3.75",
+        "flex items-start justify-end gap-2 sm:gap-5.75 3xl:pe-3.75",
         className
       )}
       aria-busy={pending}
     >
       {/* The site's dropdown (D-063, D-064): white list, lime on hover, the lime offset shadow kept. */}
-      <div className="w-full max-w-90 min-w-0 rounded-lg shadow-offset-brand-sm">
+      <div className="w-full max-w-90 min-w-0 rounded-lg shadow-offset-brand-sm max-sm:max-w-none max-sm:shadow-none">
         <DeferredControl<ListingSortProps>
           load={loadSort}
           openKeys={sortOpenKeys}
@@ -92,12 +92,12 @@ export function ListingToolbar({
               )
             )
           } }}
-          fallback={<button data-slot="select-trigger" type="button" role="combobox" aria-label="Sort by" aria-controls={undefined} aria-expanded="false" aria-haspopup="listbox" className={cn(selectTriggerClasses, "h-14 ps-4 pe-4 md:h-18 md:ps-5 md:pe-5")}>
+          fallback={<button data-slot="select-trigger" type="button" role="combobox" aria-label="Sort by" aria-controls={undefined} aria-expanded="false" aria-haspopup="listbox" className={cn(selectTriggerClasses, "h-11 ps-3 pe-3 text-14 sm:h-14 sm:ps-4 sm:pe-4 md:h-18 md:ps-5 md:pe-5")}>
             <span className="flex min-w-0 items-center gap-3">
               <span data-slot="select-label" className="sr-only shrink-0 text-14 font-bold tracking-wide-2 text-subtle-foreground uppercase sm:not-sr-only md:text-16">
                 Sort by
               </span>
-              <span data-slot="select-value" className="min-w-0 truncate text-18 md:text-20">{sortLabels[sort]}</span>
+              <span data-slot="select-value" className="min-w-0 truncate text-14 sm:text-18 md:text-20">{sortLabels[sort]}</span>
             </span>
             <span data-slot="select-icon" className="flex shrink-0"><ChevronDownIcon aria-hidden="true" className="h-auto w-4 transition-transform duration-200 group-data-[popup-open]:rotate-180 md:w-4.5" /></span>
           </button>}
@@ -106,7 +106,7 @@ export function ListingToolbar({
       <div className="flex pt-0 md:pt-2.75">
         <ul
           aria-label="Layout"
-          className="flex h-13.5 border border-border-subtle bg-background"
+          className="flex h-11 border border-border-subtle bg-background sm:h-13.5"
         >
           {views.map(({ value, label, Glyph }) => {
             const current = view === value
@@ -122,7 +122,7 @@ export function ListingToolbar({
                   aria-label={label}
                   aria-current={current ? "true" : undefined}
                   className={cn(
-                    "flex w-12.75 items-center justify-center transition-colors",
+                    "flex w-10 items-center justify-center transition-colors sm:w-12.75",
                     current
                       ? "bg-ink-control text-background"
                       : "text-faint-foreground hover:text-foreground"

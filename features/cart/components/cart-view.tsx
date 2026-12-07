@@ -66,14 +66,14 @@ export function CartView({ initial }: { initial: CartResponse }) {
 
   return (
     <div className="bg-surface">
-      <Container className="flex flex-col gap-6 pt-7 pb-12 md:gap-8 md:pt-10 md:pb-16 lg:gap-9 3xl:pt-16 3xl:pb-32">
+      <Container className="flex flex-col gap-4 pt-5 pb-10 sm:gap-6 sm:pt-7 sm:pb-12 md:gap-8 md:pt-10 md:pb-16 lg:gap-9 3xl:pt-16 3xl:pb-32">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3 md:gap-4">
             {/* Focusable so the removal effect above can fall back to it. */}
             <h1
               id="bag-title"
               tabIndex={-1}
-              className="font-display text-34 leading-none font-extrabold uppercase outline-none md:text-50"
+              className="font-display text-28 leading-none font-extrabold uppercase outline-none sm:text-34 md:text-50"
             >
               Your Bag
             </h1>
@@ -93,7 +93,7 @@ export function CartView({ initial }: { initial: CartResponse }) {
           </Link>
         </div>
 
-        <div className="grid items-start gap-6 lg:grid-cols-cart lg:gap-5">
+        <div className="grid items-start gap-4 sm:gap-6 lg:grid-cols-cart lg:gap-5">
           <section
             aria-labelledby="bag-title"
             className="flex min-w-0 flex-col gap-5"

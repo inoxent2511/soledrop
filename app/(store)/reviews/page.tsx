@@ -13,15 +13,15 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
   const page = Number.isSafeInteger(requested) && requested > 0 ? Math.min(requested, 1000) : 1
   const [reviews, products] = await Promise.all([publicReviews(page), reviewProducts()])
   const { items, summary, pages } = reviews
-  return <div className="bg-surface pb-20">
-    <section className="bg-foreground py-10 text-background md:py-16"><Container>
+  return <div className="bg-surface pb-12 md:pb-20">
+    <section className="bg-foreground py-8 text-background sm:py-10 md:py-16"><Container>
       <p className="text-14 font-extrabold tracking-widest text-brand uppercase">The community</p>
-      <h1 className="mt-3 max-w-4xl text-40 leading-tight font-black uppercase md:text-68">Customer reviews<span className="text-brand">.</span></h1>
-      <p className="mt-5 max-w-2xl text-18 text-white/75">Honest feedback from people who shop with Sole Drop. Photos are shared by customers and reviews appear after moderation.</p>
+      <h1 className="mt-3 max-w-4xl text-32 leading-tight font-black uppercase sm:text-40 md:text-68">Customer reviews<span className="text-brand">.</span></h1>
+      <p className="mt-3 max-w-2xl text-15 leading-6 text-white/75 sm:mt-5 sm:text-18">Honest feedback from people who shop with Sole Drop. Photos are shared by customers and reviews appear after moderation.</p>
       <a href="#write-review" className="mt-8 inline-flex min-h-12 items-center rounded-xl bg-brand px-6 font-extrabold text-brand-foreground">Write a review →</a>
     </Container></section>
     <Container>
-      <section aria-label="Review ratings" className="-mt-7 relative grid gap-6 rounded-2xl bg-background p-6 shadow-card-lift md:grid-cols-2 md:p-9">
+      <section aria-label="Review ratings" className="-mt-5 relative grid gap-4 rounded-2xl bg-background p-4 shadow-card-lift sm:-mt-7 sm:gap-6 sm:p-6 md:grid-cols-2 md:p-9">
         <div className="flex flex-col justify-center"><p className="text-14 font-bold tracking-wider text-faint-foreground uppercase">What shoppers say</p>
           {summary.total ? <><div className="mt-2 flex items-baseline gap-3"><strong className="text-68 font-black leading-none">{summary.average.toFixed(1)}</strong><span className="text-18 font-bold">out of 5</span></div><div className="mt-3"><ReviewStars rating={summary.average} size="large" /></div><p className="mt-2 text-16 text-faint-foreground">Based on {summary.total} approved {summary.total === 1 ? "review" : "reviews"}</p></>
             : <p className="mt-3 text-20 font-bold">No published reviews yet. Be the first to share your experience.</p>}
