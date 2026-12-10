@@ -15,7 +15,7 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - minimatch@11.0.10
   - js-yaml@4.3.3
-  - mysql2@3.26.4
+  - mysql2@3.26.5
   - cross-spawn@7.1.2
   - undici@7.30.4
   - flatted@3.5.0
