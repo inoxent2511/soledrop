@@ -119,5 +119,9 @@ export const expectedMigrations = [
   {
     "name": "0030_bank_transfer_checkout_switch.sql",
     "checksum": "203c3d891bb80f90c55e15475c335618612eb8c70340030989494d1f6b4b58d0"
+  },
+  {
+    "name": "0031_order_billing_address.sql",
+    "checksum": "19641fba099ca1d922806d485fa7a3ffc1459d3e8d000372e4571934086b7c56"
   }
 ] as const

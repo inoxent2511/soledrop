@@ -70,7 +70,7 @@ export type StaffOrderDetail = {
 
 function visible(order: Order, staff: StaffContext): Order {
   if (staff.permissions.includes("customers:read_pii")) return order
-  return { ...order, email: maskEmail(order.email), phone: maskPhone(order.phone), shippingAddress: maskAddress(order.shippingAddress) }
+  return { ...order, email: maskEmail(order.email), phone: maskPhone(order.phone), shippingAddress: maskAddress(order.shippingAddress), billingAddress: order.billingAddress ? maskAddress(order.billingAddress) : undefined }
 }
 
 const summary = (order: Order): StaffOrderSummary => ({

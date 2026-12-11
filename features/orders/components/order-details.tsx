@@ -166,6 +166,15 @@ export function OrderDetails({ order, next, token, justPlaced }: Props) {
                 </h2>
                 <p className="text-18 font-semibold md:text-20">{PAYMENT_LABEL[order.paymentMethod] ?? order.paymentMethod}</p>
                 <p className="text-16 text-subtle-foreground md:text-18">{order.paymentStatus === "paid" ? "Paid" : order.paymentStatus === "unpaid" ? "Not paid yet" : order.paymentStatus.replace("_", " ")}</p>
+                <div className="border-t border-border pt-3">
+                  <h3 className="mb-2 text-16 font-semibold md:text-18">Billing address</h3>
+                  <address className="flex flex-col gap-1 text-16 not-italic md:text-18">
+                    <span>{(order.billingAddress ?? order.shippingAddress).fullName}</span>
+                    <span>{(order.billingAddress ?? order.shippingAddress).line1}</span>
+                    {(order.billingAddress ?? order.shippingAddress).line2 ? <span>{(order.billingAddress ?? order.shippingAddress).line2}</span> : null}
+                    <span>{(order.billingAddress ?? order.shippingAddress).city}, {(order.billingAddress ?? order.shippingAddress).province} {(order.billingAddress ?? order.shippingAddress).postalCode ?? ""}</span>
+                  </address>
+                </div>
               </section>
             </div>
           </div>

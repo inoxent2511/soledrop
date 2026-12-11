@@ -48,6 +48,17 @@ export type OrderLine = {
   refundedQuantity: number
 }
 
+/** Purchase-time facts used in the customer receipt, sealed in the outbox. */
+export type OrderEmailSnapshot = {
+  lines: Pick<OrderLine, "title" | "kind" | "condition" | "size" | "imageUrl" | "quantity" | "unitPrice">[]
+  subtotal: number
+  discountTotal: number
+  shippingTotal: number
+  shippingAddress: Pick<Address, "fullName" | "line1" | "line2" | "city" | "province" | "postalCode" | "country">
+  billingAddress: Pick<Address, "fullName" | "line1" | "line2" | "city" | "province" | "postalCode" | "country">
+  shippingMethod: { label: string; minDays: number; maxDays: number }
+}
+
 export type OrderHistoryEntry = { from: OrderStatus | null; to: OrderStatus; at: string; actor: string; note?: string }
 
 export type Order = {
@@ -71,6 +82,8 @@ export type Order = {
   refundedTotal: number
   promotionCodes: string[]
   shippingAddress: Address
+  /** Older orders may have no separate billing address; use shipping in that case. */
+  billingAddress?: Address
   shippingMethod: { code: string; label: string; amount: number; minDays: number; maxDays: number }
   paymentMethod: string
   idempotencyKey: string

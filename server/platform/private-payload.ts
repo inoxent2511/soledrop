@@ -2,10 +2,10 @@ import "server-only"
 
 import { seal, unseal } from "@/server/admin/crypto"
 
-const keys = new Set(["token", "accessToken"])
+const keys = new Set(["token", "accessToken", "emailDetails"])
 const purpose = "outbox-delivery-token"
 
-/** Bearer links must survive delayed delivery without being stored as plaintext in the DB. */
+/** Bearer links and customer receipt details survive delayed delivery without plaintext storage. */
 export function sealDeliveryPayload(payload: Record<string, unknown>, secret: string): Record<string, unknown> {
   return Object.fromEntries(Object.entries(payload).map(([key, value]) => keys.has(key) && typeof value === "string" ? [key + "Sealed", seal(value, secret, purpose)] : [key, value]))
 }

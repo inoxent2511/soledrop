@@ -7,6 +7,7 @@ import { openDeliveryPayload } from "@/server/platform/private-payload"
 import { siteConfig } from "@/lib/site"
 import type { EmailMessage } from "@/server/adapters/email"
 import type { OutboxEvent } from "@/server/platform/types"
+import { renderDetailedOrderEmail } from "./order-confirmation"
 
 const escape = (value: string) => value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`)
 const rupees = (minor: number) => `Rs. ${(minor / 100).toLocaleString("en-PK", { maximumFractionDigits: 0 })}`
@@ -42,7 +43,8 @@ export function renderEventEmail(event: OutboxEvent): EmailMessage | null {
   const site = serverSiteUrl()
   switch (event.topic) {
     case "order.placed":
-      return message(
+      return renderDetailedOrderEmail(data, site) ??
+        message(
         String(data.email),
         `Order ${data.number} confirmed`,
         [

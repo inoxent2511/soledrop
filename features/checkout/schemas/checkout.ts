@@ -34,6 +34,7 @@ export type AddressInput = z.infer<typeof addressSchema>
 export const checkoutSchema = z.object({
   email: emailSchema,
   address: addressSchema,
+  billingAddress: addressSchema.extend({ phone: phoneSchema.optional().or(z.literal("")) }).optional(),
   shippingCode: z.string().min(1, "Choose a delivery option"),
   paymentMethod: z.string().min(1, "Choose how you'd like to pay"),
   note: z.string().trim().max(500).optional(),

@@ -138,6 +138,7 @@ export default async function AdminOrderPage({ params }: Props) {
               />
             </AdminCard>
             <AdminCard title="Customer" description={detail.piiMasked ? "Contact details are hidden for your role." : undefined}>
+              <p className="text-14 font-semibold text-subtle-foreground">Delivery address</p>
               <address className="flex flex-col gap-0.5 text-16 not-italic">
                 <span className="font-semibold">{order.shippingAddress.fullName}</span>
                 <span className="break-all">{order.email}</span>
@@ -146,6 +147,16 @@ export default async function AdminOrderPage({ params }: Props) {
                   {[order.shippingAddress.line1, order.shippingAddress.line2, order.shippingAddress.city, order.shippingAddress.province, order.shippingAddress.postalCode].filter(Boolean).join(", ")}
                 </span>
               </address>
+              {!detail.piiMasked ? (
+                <div className="mt-4 border-t border-border pt-3">
+                  <p className="text-14 font-semibold text-subtle-foreground">Billing address</p>
+                  <address className="mt-1 flex flex-col gap-0.5 text-16 not-italic">
+                    <span className="font-semibold">{(order.billingAddress ?? order.shippingAddress).fullName}</span>
+                    <span>{[(order.billingAddress ?? order.shippingAddress).line1, (order.billingAddress ?? order.shippingAddress).line2, (order.billingAddress ?? order.shippingAddress).city, (order.billingAddress ?? order.shippingAddress).province, (order.billingAddress ?? order.shippingAddress).postalCode].filter(Boolean).join(", ")}</span>
+                    <span>{(order.billingAddress ?? order.shippingAddress).phone}</span>
+                  </address>
+                </div>
+              ) : null}
               {order.customerId && staff.permissions.includes("customers:read") ? (
                 <Link prefetch={false} href={`/admin/customers/${order.customerId}`} className="text-14 font-semibold underline underline-offset-4">
                   View customer

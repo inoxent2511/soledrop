@@ -34,7 +34,7 @@ const ADDRESS_FIELDS: { name: AddressField; label: string; autoComplete: string;
 ]
 
 /** Field order for "focus the first problem". */
-const FIELD_ORDER: Field[] = ["email", ...ADDRESS_FIELDS.map((field) => field.name), "shippingCode", "paymentMethod"]
+const FIELD_ORDER: Field[] = ["email", ...ADDRESS_FIELDS.map((field) => field.name), "shippingCode", "paymentMethod", ...ADDRESS_FIELDS.map((field) => `billing.${field.name}`)]
 
 const control =
   "w-full rounded-lg border border-control-border bg-background px-4 text-16 transition-[border-color,box-shadow] hover:border-foreground/50 focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/20 aria-invalid:border-destructive aria-invalid:focus:border-destructive aria-invalid:focus:ring-destructive/20 md:text-18"
@@ -115,6 +115,8 @@ export function CheckoutView({ context }: { context: CheckoutContext }) {
   const [data, setData] = useState<QuoteResponse | null>(null)
   const [shippingCode, setShippingCode] = useState("")
   const [paymentMethod, setPaymentMethod] = useState("")
+  const [billingSame, setBillingSame] = useState(true)
+  const [billingValues, setBillingValues] = useState<Record<AddressField, string>>({ fullName: "", phone: "", line1: "", line2: "", city: "", province: "", postalCode: "" })
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const idempotencyKey = useRef(newKey())
@@ -192,9 +194,11 @@ export function CheckoutView({ context }: { context: CheckoutContext }) {
       customFields[field.code] = field.type === "boolean" ? formData.get(field.code) === "on" : String(formData.get(field.code) ?? "")
     }
     const { email: emailValue, ...address } = values
+    const billingAddress = billingSame ? undefined : billingValues
     const parsed = checkoutSchema.safeParse({
       email: emailValue,
       address,
+      billingAddress,
       shippingCode,
       paymentMethod: chosenPayment,
       note: String(formData.get("note") ?? "") || undefined,
@@ -204,7 +208,7 @@ export function CheckoutView({ context }: { context: CheckoutContext }) {
     if (!parsed.success) {
       const found: Partial<Record<Field, string>> = {}
       for (const issue of parsed.error.issues) {
-        const key = (issue.path[0] === "address" ? issue.path[1] : issue.path[0]) as Field
+        const key = (issue.path[0] === "address" ? issue.path[1] : issue.path[0] === "billingAddress" ? `billing.${String(issue.path[1])}` : issue.path[0]) as Field
         found[key] ??= issue.message
       }
       setErrors(found)
@@ -503,6 +507,71 @@ export function CheckoutView({ context }: { context: CheckoutContext }) {
                 {errorText("paymentMethod")}
               </fieldset>
             </Section>
+
+            <section aria-labelledby={`${id}-billing-title`} className={card}>
+              <h2 id={`${id}-billing-title`} className="text-18 font-bold sm:text-22 md:text-26">Billing address</h2>
+              <fieldset className="overflow-hidden rounded-xl border border-control-border bg-surface">
+                <legend className="sr-only">Billing address choice</legend>
+                <label className={cn("block transition-colors hover:bg-brand-tint/60", billingSame && "bg-background")}>
+                  <span className="flex min-h-14 cursor-pointer items-center gap-3 px-3 py-2.5 sm:px-4">
+                    <input type="radio" name="billingChoice" value="same" checked={billingSame} onChange={() => {
+                      setBillingSame(true)
+                      setFormError(null)
+                    }} className="size-5 accent-foreground" />
+                    <span className="text-16 font-semibold sm:text-18">Same as delivery address</span>
+                  </span>
+                </label>
+                <label className={cn("block border-t border-control-border transition-colors hover:bg-brand-tint/60", !billingSame && "bg-background")}>
+                  <span className="flex min-h-14 cursor-pointer items-center gap-3 px-3 py-2.5 sm:px-4">
+                    <input type="radio" name="billingChoice" value="different" checked={!billingSame} onChange={() => {
+                      const { email: _email, ...shipping } = values
+                      setBillingValues((current) => current.fullName ? current : shipping)
+                      setBillingSame(false)
+                      setFormError(null)
+                    }} className="size-5 accent-foreground" />
+                    <span className="text-16 font-semibold sm:text-18">Use a different billing address</span>
+                  </span>
+                </label>
+                {!billingSame ? (
+                <div className="grid gap-3 border-t border-control-border bg-surface p-3 sm:grid-cols-2 sm:gap-4 sm:p-4">
+                  <div className="flex flex-col gap-1.5 sm:col-span-2">
+                    <span className="text-16 font-bold md:text-18">Country / region</span>
+                    <span className={cn(control, "flex h-12 items-center text-subtle-foreground sm:h-14")}>Pakistan</span>
+                  </div>
+                  {ADDRESS_FIELDS.map((field) => {
+                    const fieldName = `billing.${field.name}`
+                    return (
+                      <div key={field.name} className={cn("flex flex-col gap-1.5 sm:gap-2.5", field.wide && "sm:col-span-2")}>
+                        <label htmlFor={`${id}-${fieldName}`} className="text-16 font-bold md:text-18">{field.name === "phone" ? "Mobile number (optional)" : field.label}</label>
+                        {field.name === "province" ? (
+                          <div className="relative">
+                            <select id={`${id}-${fieldName}`} name={fieldName} autoComplete="billing address-level1" value={billingValues.province}
+                              onChange={(event) => {
+                                setBillingValues((current) => ({ ...current, province: event.target.value }))
+                                setErrors((current) => ({ ...current, [fieldName]: undefined }))
+                              }}
+                              {...described(fieldName)} className={cn(control, "h-12 appearance-none pe-12 sm:h-14")}>
+                              <option value="">Choose…</option>
+                              {PROVINCES.map((province) => <option key={province}>{province}</option>)}
+                            </select>
+                            <ChevronDownIcon className="pointer-events-none absolute end-4 top-1/2 h-auto w-4 -translate-y-1/2 text-foreground" />
+                          </div>
+                        ) : (
+                          <input id={`${id}-${fieldName}`} name={fieldName} type={field.type ?? "text"} inputMode={field.name === "postalCode" ? "numeric" : undefined}
+                            autoComplete={field.autoComplete.replace("shipping", "billing")} value={billingValues[field.name]}
+                            onChange={(event) => {
+                              setBillingValues((current) => ({ ...current, [field.name]: event.target.value }))
+                              setErrors((current) => ({ ...current, [fieldName]: undefined }))
+                            }} {...described(fieldName)} className={cn(control, "h-12 sm:h-14")} />
+                        )}
+                        {errorText(fieldName)}
+                      </div>
+                    )
+                  })}
+                </div>
+                ) : null}
+              </fieldset>
+            </section>
           </form>
 
           {cart ? (

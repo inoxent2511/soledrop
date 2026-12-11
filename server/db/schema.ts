@@ -369,6 +369,7 @@ export const orders = mysqlTable("orders", {
   total: safeBigint("total").notNull(),
   refundedTotal: safeBigint("refunded_total").notNull().default(0),
   shippingAddress: portableJson("shipping_address").notNull(),
+  billingAddress: portableJson("billing_address"),
   shippingMethod: portableJson("shipping_method").notNull(),
   paymentMethod: varchar("payment_method", { length: 190 }).notNull(),
   idempotencyKey: varchar("idempotency_key", { length: 190 }).notNull(),

@@ -6,7 +6,7 @@ import { actionLabel, fixtureCartOwner, jobGrant } from "./fixture-guards.reposi
 import type { AdminOperations } from "@/server/admin/repository"
 import type { OrderOperations } from "@/server/orders/repository"
 import type { PlatformOperations } from "@/server/platform/repository"
-import type { Order } from "@/server/orders/types"
+import type { Address, Order } from "@/server/orders/types"
 import type { Permission } from "@/server/admin/permissions"
 import { db } from "@/server/fixtures/store"
 import { DomainError } from "@/server/shared/errors"
@@ -93,7 +93,8 @@ function projectOrder(actor: Actor, order: Order): Order {
   const privateFields = { accessTokenHash: "", idempotencyKey: "" }
   if (actor.permissions.includes("customers:read_pii")) return { ...order, ...privateFields }
   const address = order.shippingAddress
-  return { ...order, ...privateFields, email: order.email.slice(0, 1) + "•••@" + order.email.split("@").at(-1), phone: order.phone ? "•••" + order.phone.replace(/\D/g, "").slice(-3) : "", shippingAddress: { ...address, fullName: address.fullName.split(" ")[0], phone: address.phone ? "•••" + address.phone.replace(/\D/g, "").slice(-3) : "", line1: "•••", line2: address.line2 ? "•••" : undefined, postalCode: address.postalCode ? "•••" : undefined } }
+  const maskAddress = (value: Address): Address => ({ ...value, fullName: value.fullName.split(" ")[0], phone: value.phone ? "•••" + value.phone.replace(/\D/g, "").slice(-3) : "", line1: "•••", line2: value.line2 ? "•••" : undefined, postalCode: value.postalCode ? "•••" : undefined })
+  return { ...order, ...privateFields, email: order.email.slice(0, 1) + "•••@" + order.email.split("@").at(-1), phone: order.phone ? "•••" + order.phone.replace(/\D/g, "").slice(-3) : "", shippingAddress: maskAddress(address), billingAddress: order.billingAddress ? maskAddress(order.billingAddress) : undefined }
 }
 const oneOrder = (actor: Actor, order: Order | null) => order && visible(actor, order) ? projectOrder(actor, order) : null
 export const orderProjections: FixtureProjections<OrderOperations> = {

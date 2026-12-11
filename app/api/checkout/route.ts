@@ -25,6 +25,7 @@ export const POST = route(async (request) => {
     email: customer?.email ?? input.email,
     phone: input.address.phone,
     address: input.address,
+    billingAddress: input.billingAddress,
     shippingCode: input.shippingCode,
     paymentMethod: input.paymentMethod,
     idempotencyKey: `${shopper.storeId}:${idempotencyKey}`,

@@ -9,7 +9,7 @@ import type { CatalogService } from "@/server/catalog/service"
 import { validateCustomFields } from "@/server/custom-fields/validate"
 import type { OrderDraft, OrderOperations } from "@/server/orders/repository"
 import { customerCanCancel, customerCanRequestReturn } from "@/server/orders/state-machine"
-import type { Address, Order, OrderLine, OrderStatus, Refund } from "@/server/orders/types"
+import type { Address, Order, OrderEmailSnapshot, OrderLine, OrderStatus, Refund } from "@/server/orders/types"
 import type { RefundIntentOperations } from "./refund-intents.repository"
 import type { RefundInput } from "./refund-intent"
 import { settleRefundProvider } from "./provider-refund"
@@ -25,6 +25,7 @@ export type CheckoutInput = {
   email: string
   phone: string
   address: Address
+  billingAddress?: Omit<Address, "phone"> & { phone?: string }
   shippingCode: string
   paymentMethod: string
   idempotencyKey: string
@@ -194,6 +195,7 @@ export function createOrderService(deps: Deps) {
         total: totals.total,
         promotionCodes: priced.promotionResults.map((result) => result.promotion.code ?? result.promotion.title),
         shippingAddress: input.address,
+        billingAddress: input.billingAddress ? { ...input.billingAddress, phone: input.billingAddress.phone || input.address.phone } : input.address,
         shippingMethod: { code: shipping.code, label: shipping.label, amount: shipping.effectiveAmount, minDays: shipping.minDays, maxDays: shipping.maxDays },
         paymentMethod: provider.code,
         idempotencyKey: input.idempotencyKey,
@@ -209,7 +211,22 @@ export function createOrderService(deps: Deps) {
         promotionIds: priced.promotionResults.map((result) => result.promotion.id),
         event: {
           topic: "order.placed",
-          payload: { email: draft.email, total: draft.total, currency: draft.currency, paymentMethod: draft.paymentMethod, accessToken },
+          payload: {
+            email: draft.email,
+            total: draft.total,
+            currency: draft.currency,
+            paymentMethod: draft.paymentMethod,
+            accessToken,
+            emailDetails: JSON.stringify({
+              lines: draft.lines.map(({ title, kind, condition, size, imageUrl, quantity, unitPrice }) => ({ title, kind, condition, size, imageUrl, quantity, unitPrice })),
+              subtotal: draft.subtotal,
+              discountTotal: draft.discountTotal,
+              shippingTotal: draft.shippingTotal,
+              shippingAddress: draft.shippingAddress,
+              billingAddress: draft.billingAddress ?? draft.shippingAddress,
+              shippingMethod: draft.shippingMethod,
+            } satisfies OrderEmailSnapshot),
+          },
         },
       })
       const next = await startPayment(order, accessToken, provider, input)

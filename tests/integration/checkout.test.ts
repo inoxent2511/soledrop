@@ -3,11 +3,14 @@ import { withActor } from "@/server/db/context"
 import { beforeEach, describe, expect, it } from "vitest"
 
 import { cartService } from "@/server/cart"
+import { checkoutSchema } from "@/features/checkout/schemas/checkout"
 import type { ShopperContext } from "@/server/cart/service"
 import { STORE_ID } from "@/server/fixtures/seed"
 import { db, resetFixtures } from "@/server/fixtures/store"
 import { orderService } from "@/server/orders"
 import type { Address } from "@/server/orders/types"
+import { openDeliveryPayload } from "@/server/platform/private-payload"
+import { serverEnv } from "@/lib/env.server"
 
 /** The checkout journey through the real services on the fixtures driver (DATA_DRIVER=fixtures). */
 const shopper: ShopperContext = { storeId: STORE_ID, customerId: null, customerGroup: null, email: null }
@@ -26,13 +29,14 @@ async function bagWith(variantId: string, quantity = 1) {
   return carts.addLine(row, variantId, quantity, shopper)
 }
 
-async function checkout(cart: Awaited<ReturnType<typeof bagWith>> | null, key: string, email = "ayesha@example.com", paymentMethod = "cod") {
+async function checkout(cart: Awaited<ReturnType<typeof bagWith>> | null, key: string, email = "ayesha@example.com", paymentMethod = "cod", billingAddress?: Address) {
   return orderService().checkout({
     cart,
     shopper: { ...shopper, email },
     email,
     phone: "03001234567",
     address,
+    billingAddress,
     shippingCode: "standard",
     paymentMethod,
     idempotencyKey: key,
@@ -45,6 +49,14 @@ beforeEach(() => {
 })
 
 describe("checkout on the fixtures driver", () => {
+  it("requires a complete billing address only when a separate address is supplied", () => {
+    const basic = { email: "ayesha@example.com", address, shippingCode: "standard", paymentMethod: "cod" }
+    expect(checkoutSchema.safeParse(basic).success).toBe(true)
+    expect(checkoutSchema.safeParse({ ...basic, billingAddress: { ...address, phone: "" } }).success).toBe(true)
+    const incomplete = checkoutSchema.safeParse({ ...basic, billingAddress: { ...address, line1: "" } })
+    expect(incomplete.success).toBe(false)
+    if (!incomplete.success) expect(incomplete.error.issues.map((issue) => issue.path.join("."))).toContain("billingAddress.line1")
+  })
   it.each(["remove", "reduce"])("releases checkout holds when a shopper changes the bag: %s", async (action) => withActor(anonymousActor(STORE_ID), async () => {
     const level = stockedVariant(2)
     const carts = cartService()
@@ -64,14 +76,36 @@ describe("checkout on the fixtures driver", () => {
     const { order, replayed, accessToken } = await checkout(cart, "key-1")
     expect(replayed).toBe(false)
     expect(order.number).toBe("SD10001")
+    expect(order.billingAddress).toEqual(address)
     expect(order.status).toBe("confirmed")
     expect(order.total).toBe(order.subtotal - order.discountTotal + order.shippingTotal + (order.taxIncluded ? 0 : order.taxTotal))
     expect(order.total % 100).toBe(0)
     expect(order.lines.reduce((sum, line) => sum + line.tax, 0)).toBe(order.taxTotal)
+    const placedEvent = db().outbox.find((event) => event.topic === "order.placed")
+    expect(placedEvent?.payload.emailDetailsSealed).toEqual(expect.any(String))
+    expect(JSON.stringify(placedEvent?.payload)).not.toContain(address.line1)
+    const receiptPayload = openDeliveryPayload(placedEvent!.payload, serverEnv.SESSION_SECRET)
+    expect(JSON.parse(String(receiptPayload.emailDetails))).toMatchObject({
+      subtotal: order.subtotal,
+      shippingAddress: { fullName: address.fullName, line1: address.line1 },
+      billingAddress: { fullName: address.fullName, line1: address.line1 },
+      lines: [{ title: order.lines[0].title, quantity: order.lines[0].quantity }],
+    })
     expect(db().inventory.find((row) => row.variantId === level.variantId)?.onHand).toBe(before - 1)
     expect(db().carts.find((row) => row.id === cart.id)?.status).toBe("converted")
     expect(orderService().canView(order, { customerId: null, token: accessToken })).toBe(true)
     expect(orderService().canView(order, { customerId: null, token: "guess" })).toBe(false)
+  }))
+
+  it("keeps a separate billing address on the order and in its sealed email snapshot", async () => withActor(anonymousActor(STORE_ID), async () => {
+    const billing: Address = { ...address, fullName: "Bilal Khan", line1: "Office 8, Blue Area", phone: "" }
+    const { order } = await checkout(await bagWith(stockedVariant().variantId), "billing-key", "ayesha@example.com", "cod", billing)
+    expect(order.shippingAddress.line1).toBe(address.line1)
+    expect(order.billingAddress).toEqual({ ...billing, phone: address.phone })
+    const placed = db().outbox.find((event) => event.topic === "order.placed")!
+    expect(JSON.stringify(placed.payload)).not.toContain(billing.line1)
+    const details = JSON.parse(String(openDeliveryPayload(placed.payload, serverEnv.SESSION_SECRET).emailDetails))
+    expect(details.billingAddress.line1).toBe(billing.line1)
   }))
 
   it("replays a repeated submit with the same order and link", async () => withActor(anonymousActor(STORE_ID), async () => {

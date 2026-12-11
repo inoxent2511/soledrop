@@ -342,6 +342,7 @@ export function createFixturesOrderRepository(): OrderRepository {
           order.email = `deleted+${order.id.slice(0, 8)}@invalid`
           order.phone = ""
           order.shippingAddress = { fullName: "Deleted customer", phone: "", line1: "", city: order.shippingAddress.city, province: order.shippingAddress.province, country: order.shippingAddress.country }
+          order.billingAddress = undefined
           order.customerId = null
         }
         return orders.length

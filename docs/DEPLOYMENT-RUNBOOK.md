@@ -145,6 +145,13 @@ the matching application code. The new bank transfer switch starts off. In Hosti
 bank transfer remains unavailable. Check that `0030_bank_transfer_checkout_switch.sql` appears in
 `schema_migrations` and `/api/ready` reports it after deployment.
 
+For the billing-address and detailed order email release, import
+`db/dist/0031_order_billing_address.sql` into the **existing** Sole Drop database before
+deploying the matching code. It adds a nullable billing address to orders; older orders use
+their delivery address. Confirm `0031_order_billing_address.sql` appears in
+`schema_migrations`, then check `/api/ready` reports it after deployment. Do not reimport
+`full-schema.sql` or merchant data.
+
 After import use the **app** DATABASE_URL in hPanel. URL-encode password characters such as
 `@`, `:`, `/`, `#` and `%`. Do not use migrator credentials in normal runtime when separate users
 are available. Keep `DATABASE_POOL_MAX=5` initially; account for every running deployment/process

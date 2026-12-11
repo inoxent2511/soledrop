@@ -253,7 +253,7 @@ export function createMysqlOrderWrites(): Writes {
         const rows = await db.select().from(orders).where(and(eq(orders.storeId, actor.storeId), eq(orders.customerId, customerId))).orderBy(asc(orders.id)).for("update")
         for (const row of rows) {
           const address = jsonValue<Order["shippingAddress"]>(row.shippingAddress)
-          await db.update(orders).set({ email: "deleted+" + row.id.slice(0, 8) + "@invalid", phone: "", customerId: null, updatedAt: orderUpdatedAt(isoDate(row.updatedAt)), shippingAddress: { fullName: "Deleted customer", phone: "", line1: "", city: address.city, province: address.province, country: address.country } }).where(and(eq(orders.storeId, actor.storeId), eq(orders.id, row.id)))
+          await db.update(orders).set({ email: "deleted+" + row.id.slice(0, 8) + "@invalid", phone: "", customerId: null, updatedAt: orderUpdatedAt(isoDate(row.updatedAt)), shippingAddress: { fullName: "Deleted customer", phone: "", line1: "", city: address.city, province: address.province, country: address.country }, billingAddress: null }).where(and(eq(orders.storeId, actor.storeId), eq(orders.id, row.id)))
           await db.update(orderContacts).set({ recipientName: "Deleted customer", phoneDigits: "" }).where(and(eq(orderContacts.storeId, actor.storeId), eq(orderContacts.orderId, row.id)))
           await syncOrderSearch(db, actor, row.id)
         }
