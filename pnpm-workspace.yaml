@@ -1,6 +1,7 @@
 packages: []
 
 overrides:
+  vite: 8.3.7
   minimatch@10.2.6: 11.0.10
   js-yaml: 4.3.3
   flatted: 3.5.0
