@@ -7,6 +7,7 @@ overrides:
   flatted: 3.5.0
   cross-spawn: 7.1.2
   undici: 7.30.4
+  postcss-selector-parser: 7.1.8
 
 allowBuilds:
   sharp: true
@@ -20,4 +21,4 @@ minimumReleaseAgeExclude:
   - cross-spawn@7.1.2
   - undici@7.30.4
   - flatted@3.5.0
-  - nodemailer@10.6.5
+  - nodemailer@10.6.7
