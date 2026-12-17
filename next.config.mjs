@@ -60,6 +60,27 @@ const nextConfig = {
   // Keep one canonical host for shoppers and search engines, including nested paths and queries.
   async redirects() {
     return [
+      // Preserve links and search results after these product web addresses were renamed.
+      {
+        source: "/products/adidas-forum-84-low-bape-30th-anniversary-green",
+        destination: "https://soledrop.store/products/court-84-low-camo-edition-green",
+        permanent: true,
+      },
+      {
+        source: "/products/adidas-forum-84-white-blue-bird",
+        destination: "https://soledrop.store/products/court-84-low-white-blue-bird",
+        permanent: true,
+      },
+      {
+        source: "/products/adidas-x-lego-orange",
+        destination: "https://soledrop.store/products/colour-block-low-brick-edition-orange",
+        permanent: true,
+      },
+      {
+        source: "/products/adidas-x-lego-black-red",
+        destination: "https://soledrop.store/products/colour-block-low-brick-edition-black-red",
+        permanent: true,
+      },
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.soledrop.store" }],
