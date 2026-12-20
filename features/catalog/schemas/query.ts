@@ -47,7 +47,8 @@ export function parseProductQuery(params: Params): ProductQuery {
     (value): value is ConditionGrade =>
       (CONDITION_GRADES as readonly string[]).includes(value)
   )
-  const sizes = list(get("size")).filter((value) => /^\d{2}(\.5)?$/.test(value))
+  // Match the product editor's EU size field: sizes are stored as exact labels, not only .5 steps.
+  const sizes = list(get("size")).filter((value) => value.length <= 8)
   const brands = list(get("brand")).filter((value) =>
     /^[a-z0-9-]{1,40}$/.test(value)
   )

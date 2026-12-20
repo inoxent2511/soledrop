@@ -46,7 +46,7 @@ const rowSchema = z.object({
   tags: z.string().default(""),
   image_urls: z.string().default(""),
   sku: z.string().min(3).max(64),
-  size_eu: z.string().regex(/^\d{2}(\.5)?$/),
+  size_eu: z.string().trim().min(1).max(8),
   size_uk: z.string().default(""),
   size_us: z.string().default(""),
   size_cm: z.string().default(""),
