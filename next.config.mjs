@@ -62,6 +62,31 @@ const nextConfig = {
     return [
       // Preserve links and search results after these product web addresses were renamed.
       {
+        source: "/pre-loved-1",
+        destination: "https://soledrop.store/pre-loved",
+        permanent: true,
+      },
+      {
+        source: "/products/m-m-s-x-adidas-forum-84-low-peanut",
+        destination: "https://soledrop.store/products/court-84-low-peanut-yellow-edition",
+        permanent: true,
+      },
+      {
+        source: "/products/adidas-campus-bad-bunny",
+        destination: "https://soledrop.store/products/court-buckle-low-cangrejeros-edition",
+        permanent: true,
+      },
+      {
+        source: "/products/adidas-forum-84-low-bape-30th-anniversary-blue",
+        destination: "https://soledrop.store/products/court-84-low-camo-edition-blue",
+        permanent: true,
+      },
+      {
+        source: "/products/dr-seuss-x-adidas-forum-low-the-grinch",
+        destination: "https://soledrop.store/products/court-low-lime-green-edition",
+        permanent: true,
+      },
+      {
         source: "/products/adidas-forum-84-low-bape-30th-anniversary-green",
         destination: "https://soledrop.store/products/court-84-low-camo-edition-green",
         permanent: true,

@@ -166,7 +166,7 @@ overrides:
   vite: 8.3.7
   minimatch@10.2.6: 11.0.10
   js-yaml: 4.3.3
-  flatted: 3.5.0
+  flatted: 3.6.1
   cross-spawn: 7.1.2
   undici: 7.30.4
   postcss-selector-parser: 7.1.8
@@ -204,8 +204,8 @@ importers:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       nodemailer:
-        specifier: 10.6.8
-        version: 10.6.8
+        specifier: 10.6.10
+        version: 10.6.10
       openid-client:
         specifier: ^6.8.9
         version: 6.8.9
@@ -2266,8 +2266,8 @@ packages:
     resolution: {integrity: sha512-f7ccFPK3SXFHpx15UIGyRJ/FJQctuKZ0zVuN3frBo4HnK3cay9VEW0R6yPYFHC0AgqhukPzKjq22t5DmAyqGyw==}
     engines: {node: '>=16'}
 
-  flatted@3.5.0:
-    resolution: {integrity: sha512-H1rcmGe7Uf0PeYcuqKoc+/0+b1QX5QEya1kPyJhx4JnZcQateq0R0MGBi6aHSPuptJ/EtnnP94/saw0M3pOJTw==}
+  flatted@3.6.1:
+    resolution: {integrity: sha512-y+dSAAo8rcx1/R6Z3XbZkNN2bou7nx+EhemVqSpklBZdLCxJbtCG4WnuGXrDanpFht8umbN0+4BLlf8wtDoLhg==}
 
   for-each@0.3.5:
     resolution: {integrity: sha512-dKx12eRCVIzqCxFGplyFKJMPvLEWgmNtUrpTiJIR5u97zEhRG8ySrtboPHZXx7daLxQVrl643cTzbab2tkQjxg==}
@@ -2990,8 +2990,8 @@ packages:
     resolution: {integrity: sha512-6li2QanLsAXpIH2R6j77MzRyvOyrvdTqlKtO4CgBdHGNvN99ZZfyxszHc5o5+IZBWD5u6Hzwg83JoGXmqZNG9Q==}
     engines: {node: '>=18'}
 
-  nodemailer@10.6.8:
-    resolution: {integrity: sha512-Z4WeCSM29G73P3h4ootS2M78AmFIqj5Th4mPT4oiJCZQr+UARQjS41qrqVGvdnt6roD341TXliqT0tuqD1Gg1A==}
+  nodemailer@10.6.10:
+    resolution: {integrity: sha512-/KBL4vgOhNpd+PHMs/OgZlRE/wcuMi1yQGqL4vewNNqmDxmnHF4QIx7fTdNEOsTpF/HWQPFVvuekno2YQNfA2Q==}
     engines: {node: '>=20.0.0'}
 
   npm-run-path@4.0.1:
@@ -5749,10 +5749,10 @@ snapshots:
 
   flat-cache@4.0.1:
     dependencies:
-      flatted: 3.5.0
+      flatted: 3.6.1
       keyv: 4.5.4
 
-  flatted@3.5.0: {}
+  flatted@3.6.1: {}
 
   for-each@0.3.5:
     dependencies:
@@ -6373,7 +6373,7 @@ snapshots:
 
   node-releases@2.0.63: {}
 
-  nodemailer@10.6.8: {}
+  nodemailer@10.6.10: {}
 
   npm-run-path@4.0.1:
     dependencies:

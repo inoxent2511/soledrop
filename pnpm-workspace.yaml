@@ -4,7 +4,7 @@ overrides:
   vite: 8.3.7
   minimatch@10.2.6: 11.0.10
   js-yaml: 4.3.3
-  flatted: 3.5.0
+  flatted: 3.6.1
   cross-spawn: 7.1.2
   undici: 7.30.4
   postcss-selector-parser: 7.1.8
@@ -21,8 +21,8 @@ minimumReleaseAgeExclude:
   - mysql2@3.26.5
   - cross-spawn@7.1.2
   - undici@7.30.4
-  - flatted@3.5.0
-  - nodemailer@10.6.7
+  - flatted@3.6.1
+  - nodemailer@10.6.10
   - next@16.5.2
   - eslint-config-next@16.5.2
   - semver@6.3.2
