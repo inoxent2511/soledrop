@@ -1,5 +1,13 @@
 import type { ConditionGrade } from "@/server/catalog/types"
 
+/** Matching grade colors for product cards and product detail badges. */
+export const CONDITION_BADGE_TONES: Record<ConditionGrade, string> = {
+  premium: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  excellent: "border-blue-200 bg-blue-50 text-blue-700",
+  "very-good": "border-amber-200 bg-amber-50 text-amber-700",
+  "minor-issue": "border-red-200 bg-red-50 text-red-600",
+}
+
 /**
  * What each pre-loved grade means, in the owner's words (D-069, the revised Condition Guide). Best
  * first; the tone is the grade's colour in the guide, the explorer, the dialog and the card popover.

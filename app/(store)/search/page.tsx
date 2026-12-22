@@ -117,7 +117,7 @@ export default async function SearchPage({ searchParams }: Props) {
               <p role="status" className="text-18 font-semibold md:text-22">
                 {data.results.total} {data.results.total === 1 ? "pair" : "pairs"} found
               </p>
-              <ListingToolbar pathname="/search" state={state} view={view} />
+              <ListingToolbar pathname="/search" state={state} />
             </div>
             <ListingBody pathname="/search" state={state} view={view} results={data.results} filters={data.filters} />
           </>

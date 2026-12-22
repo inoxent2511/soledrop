@@ -45,7 +45,7 @@ export default async function PreLovedPage({ searchParams }: Props) {
           image={collection.image}
         />
         <div className="3xl:pt-20">
-          <ListingToolbar pathname={PATHNAME} state={state} view={view} />
+          <ListingToolbar pathname={PATHNAME} state={state} />
         </div>
         <div className="3xl:pt-12">
           <ListingBody pathname={PATHNAME} state={state} view={view} results={results} filters={filters} />

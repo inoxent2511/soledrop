@@ -65,7 +65,7 @@ export function ProductBuyBox({ title, kind, sizes, condition }: ProductBuyBoxPr
           {selected ? (
             <div className="flex flex-col items-start gap-3.5">
               <p className="text-20 font-semibold md:text-26 3xl:ps-0.25">Size</p>
-              <p className="flex h-14 items-center rounded-lg bg-foreground ps-5 pe-4.75 text-22 font-semibold text-background md:h-18 md:text-30">
+              <p className="flex min-h-14 items-center rounded-lg border border-sky-200 bg-sky-100 px-5 py-2 text-22 font-semibold text-sky-950 md:min-h-18 md:text-30">
                 <span className="sr-only">Tag size: </span>EUR {selected.eu} - UK {selected.uk} - US {selected.us}
               </p>
             </div>

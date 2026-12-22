@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useTransition } from "react"
 
@@ -24,36 +23,14 @@ const sortLabels = Object.fromEntries(
 const loadSort = () => import("./listing-sort").then((module) => module.ListingSort)
 const sortOpenKeys = ["ArrowDown", "ArrowUp", "Enter", " "]
 
-function GridGlyph() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 fill-current">
-      <path d="M0 0h8.5v8.5H0zM11.5 0H20v8.5h-8.5zM0 11.5h8.5V20H0zM11.5 11.5H20V20h-8.5z" />
-    </svg>
-  )
-}
-
-function ListGlyph() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 14 14"
-      className="h-3.5 w-3.5 fill-current"
-    >
-      <path d="M0 0h14v2.5H0zM0 5.75h14v2.5H0zM0 11.5h14V14H0z" />
-    </svg>
-  )
-}
-
-/** Sort ("Featured") and the grid/list switch above the product grid (Frame 138 + image 153). */
+/** Sort control above the product grid. */
 export function ListingToolbar({
   pathname,
   state,
-  view,
   className,
 }: {
   pathname: string
   state: ListingState
-  view: ListingView
   className?: string
 }) {
   const router = useRouter()
@@ -63,21 +40,16 @@ export function ListingToolbar({
     ? requested!
     : "featured"
 
-  const views = [
-    { value: "grid" as const, label: "Grid view", Glyph: GridGlyph },
-    { value: "list" as const, label: "List view", Glyph: ListGlyph },
-  ]
-
   return (
     <div
       className={cn(
-        "flex items-start justify-end gap-2 sm:gap-5.75 3xl:pe-3.75",
+        "ms-auto flex items-start justify-end",
         className
       )}
       aria-busy={pending}
     >
       {/* The site's dropdown (D-063, D-064): white list, lime on hover, the lime offset shadow kept. */}
-      <div className="w-full max-w-90 min-w-0 rounded-lg shadow-offset-brand-sm max-sm:max-w-none max-sm:shadow-none">
+      <div className="ms-auto w-56 max-w-full min-w-0 rounded-lg shadow-offset-brand-sm sm:w-72 md:w-90">
         <DeferredControl<ListingSortProps>
           load={loadSort}
           openKeys={sortOpenKeys}
@@ -102,38 +74,6 @@ export function ListingToolbar({
             <span data-slot="select-icon" className="flex shrink-0"><ChevronDownIcon aria-hidden="true" className="h-auto w-4 transition-transform duration-200 group-data-[popup-open]:rotate-180 md:w-4.5" /></span>
           </button>}
         />
-      </div>
-      <div className="flex pt-0 md:pt-2.75">
-        <ul
-          aria-label="Layout"
-          className="flex h-11 border border-border-subtle bg-background sm:h-13.5"
-        >
-          {views.map(({ value, label, Glyph }) => {
-            const current = view === value
-            return (
-              <li key={value} className="flex">
-                <Link
-                  href={listingHref(pathname, state, {
-                    view: value === "grid" ? null : value,
-                    page: state.page ?? null,
-                  })}
-                  scroll={false}
-                  replace
-                  aria-label={label}
-                  aria-current={current ? "true" : undefined}
-                  className={cn(
-                    "flex w-10 items-center justify-center transition-colors sm:w-12.75",
-                    current
-                      ? "bg-ink-control text-background"
-                      : "text-faint-foreground hover:text-foreground"
-                  )}
-                >
-                  <Glyph />
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
       </div>
     </div>
   )

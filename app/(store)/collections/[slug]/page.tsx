@@ -53,7 +53,7 @@ export default async function CollectionPage({ params, searchParams }: Props) {
           image={collection.image}
         />
         <div className="3xl:pt-20">
-          <ListingToolbar pathname={pathname} state={state} view={view} />
+          <ListingToolbar pathname={pathname} state={state} />
         </div>
         <div className="3xl:pt-12">
           <ListingBody pathname={pathname} state={state} view={view} results={results} filters={filters} />

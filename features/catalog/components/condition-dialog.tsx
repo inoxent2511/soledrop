@@ -5,12 +5,13 @@ import { useId, useRef } from "react"
 
 import { InfoIcon } from "@/components/icons"
 import { ConditionGradeList } from "@/features/catalog/components/condition-grade-list"
+import { CONDITION_BADGE_TONES } from "@/features/catalog/lib/condition-grades"
 import type { ConditionGrade } from "@/server/catalog/types"
 import { conditionLabel } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 /**
- * The green condition chip on a pre-loved product page. Its ⓘ opens a modal with what every grade
+ * The grade-colored condition chip on a pre-loved product page. Its info icon opens a modal with what every grade
  * means and this pair's grade highlighted, so shoppers don't have to leave the page (J-04).
  */
 export function ConditionDialog({
@@ -18,7 +19,7 @@ export function ConditionDialog({
   onDark = false,
 }: {
   grade: ConditionGrade
-  /** On a black band the hover turns white, not black. */
+  /** Slightly stronger hover contrast on a dark background. */
   onDark?: boolean
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -32,10 +33,9 @@ export function ConditionDialog({
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
         className={cn(
-          "flex h-14 items-center gap-3 rounded-lg bg-success ps-5 pe-5 text-24 font-semibold tracking-tight-1 text-success-foreground transition-colors md:h-18 md:ps-7 md:pe-6.75 md:text-32",
-          onDark
-            ? "hover:bg-background hover:text-foreground"
-            : "hover:bg-foreground"
+          "flex min-h-14 items-center gap-3 rounded-lg border px-5 py-2 text-24 font-semibold tracking-tight-1 transition-all md:min-h-18 md:px-7 md:text-32",
+          CONDITION_BADGE_TONES[grade],
+          onDark ? "hover:brightness-90" : "hover:brightness-95"
         )}
       >
         {label}
