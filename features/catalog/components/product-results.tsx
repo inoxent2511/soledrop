@@ -30,7 +30,7 @@ export function ProductResults({ pathname, state, view, products, total, page, p
           {filtered ? "Nothing matches every filter you picked. Remove one or clear them all to see more pairs." : "This collection is empty right now — new drops land every week."}
         </p>
         <Link
-          href={filtered ? listingHref(pathname, state, { gender: null, size: null, brand: null, min: null, max: null, condition: null }) : "/new-arrivals"}
+          href={filtered ? listingHref(pathname, state, { style: null, gender: null, size: null, brand: null, min: null, max: null, condition: null }) : "/new-arrivals"}
           className={cn(buttonVariants({ tone: "ink-light", size: "md" }), "rounded-md")}
         >
           {filtered ? "Clear filters" : "See new arrivals"}

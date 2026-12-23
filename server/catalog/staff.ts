@@ -1,6 +1,7 @@
 import "server-only"
 
 import type { ProductInput } from "@/features/admin/products/schema"
+import { SNEAKERS_STYLE_TAG } from "@/lib/footwear-style"
 import type { Permission } from "@/server/admin/permissions"
 import type { RequestMeta } from "@/server/admin/service"
 import type { StaffContext } from "@/server/admin/types"
@@ -163,7 +164,7 @@ export function createStaffCatalog(deps: Deps) {
         attributes: before?.attributes ?? {},
         customFields: before?.customFields ?? {},
         collections: [...input.collections, ...(before?.collections.filter((slug) => !manual.has(slug)) ?? [])],
-        tags: input.tags,
+        tags: [...input.tags.filter((tag) => tag !== SNEAKERS_STYLE_TAG), ...(input.kind === "preloved" && input.style === "sneakers" ? [SNEAKERS_STYLE_TAG] : [])],
         position: before?.position ?? 0,
         publishedAt: before?.publishedAt ?? now(),
         seo: input.seo,

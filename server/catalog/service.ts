@@ -19,6 +19,7 @@ import type { PricingContext, PricingService } from "@/server/pricing/service"
 import { matchesAllRules } from "@/server/rules/engine"
 import { score, terms, type SynonymMap } from "@/server/search/match"
 import { discountPercent } from "@/server/shared/money"
+import { footwearStyle } from "@/lib/footwear-style"
 
 export const DEFAULT_PAGE_SIZE = 9
 
@@ -42,13 +43,14 @@ export function headlinePrice(prices: VariantPrice[]): ProductView["price"] {
 
 export { searchable } from "@/server/search/document"
 
-function computeFacets(items: ProductView[]): Facets {
+function computeFacets(items: ProductView[], includeStyleFacets = false): Facets {
   const count = <T extends string>(values: T[]) => {
     const map = new Map<T, number>()
     for (const value of values) map.set(value, (map.get(value) ?? 0) + 1)
     return map
   }
   const genders = count(items.map((item) => item.gender).filter((gender): gender is Gender => gender !== "unisex"))
+  const styles = includeStyleFacets ? count(items.filter((item) => item.kind === "preloved").map((item) => footwearStyle(item.tags))) : new Map<ReturnType<typeof footwearStyle>, number>()
   const sizes = count(items.flatMap((item) => [...new Set(item.variants.map((variant) => variant.size.eu))]))
   const brandMap = new Map<string, { label: string; count: number }>()
   for (const item of items) {
@@ -60,6 +62,7 @@ function computeFacets(items: ProductView[]): Facets {
   const amounts = items.map((item) => item.price.amount)
   return {
     genders: [...genders].map(([value, total]) => ({ value, count: total })),
+    styles: includeStyleFacets ? (["sports", "sneakers"] as const).map((value) => ({ value, count: styles.get(value) ?? 0 })) : [],
     sizes: [...sizes].map(([value, total]) => ({ value, count: total })).sort((a, b) => Number(a.value) - Number(b.value)),
     brands: [...brandMap].map(([value, entry]) => ({ value, label: entry.label, count: entry.count })),
     price: { min: amounts.length ? Math.min(...amounts) : 0, max: amounts.length ? Math.max(...amounts) : 0 },
@@ -124,9 +127,10 @@ export function createCatalogService({ catalog, pricing, inventory, synonyms = a
         for (const product of scoped) scores.set(product.id, score(searchable(product), query.q, groups))
         scoped = scoped.filter((product) => (scores.get(product.id) ?? 0) > 0)
       }
-      const facets = computeFacets(scoped)
+      const facets = computeFacets(scoped, query.includeStyleFacets)
 
       let items = scoped
+      if (query.style) items = items.filter((product) => product.kind === "preloved" && footwearStyle(product.tags) === query.style)
       if (query.gender?.length) items = items.filter((product) => query.gender!.includes(product.gender) || product.gender === "unisex")
       if (query.sizes?.length) items = items.filter((product) => product.variants.some((variant, index) => query.sizes!.includes(variant.size.eu) && product.stock[index].available > 0))
       if (query.brands?.length) items = items.filter((product) => query.brands!.includes(product.brand.slug))

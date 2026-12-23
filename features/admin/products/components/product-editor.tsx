@@ -17,6 +17,7 @@ import { MediaPicker } from "@/features/admin/media/components/media-library"
 import { productInput, slugify, type ProductInput } from "@/features/admin/products/schema"
 import { useHydrated } from "@/hooks/use-hydrated"
 import { cn } from "@/lib/utils"
+import { SNEAKERS_STYLE_TAG, type FootwearStyle } from "@/lib/footwear-style"
 
 const GRADES = [
   { value: "premium", label: "Premium" },
@@ -36,6 +37,7 @@ export type EditorInitial = {
   slug: string
   brandId: string
   kind: "new" | "preloved"
+  style: FootwearStyle
   gender: "men" | "women" | "kids" | "unisex"
   description: string
   condition: ProductInput["condition"]
@@ -121,11 +123,12 @@ export function ProductEditor({ initial, brands: initialBrands, collections, can
       slug: form.slug,
       brandId: form.brandId,
       kind: form.kind,
+      style: form.style,
       gender: form.gender,
       description: form.description,
       condition: form.kind === "preloved" ? form.condition : null,
       conditionNotes: form.kind === "preloved" ? form.conditionNotes || null : null,
-      tags: form.tags,
+      tags: form.tags.filter((tag) => tag !== SNEAKERS_STYLE_TAG),
       collections: form.collections,
       seo: { title: form.seo.title || undefined, description: form.seo.description || undefined },
       images: form.images,
@@ -420,12 +423,16 @@ export function ProductEditor({ initial, brands: initialBrands, collections, can
                   Add
                 </button>
               </div>
-              <AdminSelect formId={id} name="kind" label="Type" value={form.kind} onChange={(event) => update({ kind: event.target.value as EditorInitial["kind"] })}>
+              <AdminSelect formId={id} name="kind" label="Type" value={form.kind} onChange={(event) => update({ kind: event.target.value as EditorInitial["kind"], style: event.target.value === "new" ? "sports" : form.style })}>
                 <option value="new">Brand new</option>
                 <option value="preloved">Pre-loved</option>
               </AdminSelect>
               {form.kind === "preloved" ? (
                 <>
+                  <AdminSelect formId={id} name="style" label="Style" value={form.style} error={err("style")} onChange={(event) => update({ style: event.target.value as FootwearStyle })} hint="Choose which style filter shoppers use to find this pair.">
+                    <option value="sports">Sports Shoes</option>
+                    <option value="sneakers">Sneakers</option>
+                  </AdminSelect>
                   <AdminSelect formId={id} name="condition" label="Condition" value={form.condition ?? ""} error={err("condition")} onChange={(event) => update({ condition: (event.target.value || null) as EditorInitial["condition"] })}>
                     <option value="">Choose a grade</option>
                     {GRADES.map((grade) => (

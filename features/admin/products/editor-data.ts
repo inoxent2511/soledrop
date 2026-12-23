@@ -5,6 +5,7 @@ import { can } from "@/server/admin/dal"
 import type { StaffContext } from "@/server/admin/types"
 import { staffCatalog } from "@/server/catalog"
 import type { StaffProductDetail } from "@/server/catalog/staff"
+import { footwearStyle, SNEAKERS_STYLE_TAG } from "@/lib/footwear-style"
 
 const toMajor = (amount: number | null | undefined) => (amount === null || amount === undefined ? "" : String(amount / 100))
 
@@ -22,11 +23,12 @@ export async function editorProps(staff: StaffContext, detail: StaffProductDetai
         slug: product.slug,
         brandId: product.brand.id,
         kind: product.kind,
+        style: footwearStyle(product.tags),
         gender: product.gender,
         description: product.description,
         condition: product.condition,
         conditionNotes: product.conditionNotes ?? "",
-        tags: product.tags,
+        tags: product.tags.filter((tag) => tag !== SNEAKERS_STYLE_TAG),
         collections: product.collections,
         seo: product.seo,
         images: product.images.map((image) => ({ url: image.url, alt: image.alt, width: image.width, height: image.height, role: image.role ?? "gallery" })),
@@ -49,6 +51,7 @@ export async function editorProps(staff: StaffContext, detail: StaffProductDetai
         slug: "",
         brandId: "",
         kind: "new",
+        style: "sports",
         gender: "men",
         description: "",
         condition: null,

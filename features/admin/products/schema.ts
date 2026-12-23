@@ -2,6 +2,7 @@ import "@/lib/validation"
 import { z } from "zod"
 
 import { CONDITION_GRADES } from "@/server/catalog/types"
+import { FOOTWEAR_STYLES } from "@/lib/footwear-style"
 
 /** The product form's payload (admin A3), validated in the browser and again by the API. Prices are minor units. */
 export const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -27,6 +28,7 @@ export const productInput = z
     slug: z.string().trim().min(2).max(120).regex(SLUG, "Lowercase letters, numbers and dashes (nike-air-max-90)"),
     brandId: z.string().min(1, "Choose a brand"),
     kind: z.enum(["new", "preloved"]),
+    style: z.enum(FOOTWEAR_STYLES).default("sports"),
     gender: z.enum(["men", "women", "kids", "unisex"]),
     description: z.string().trim().max(5000).default(""),
     condition: z.enum(CONDITION_GRADES).nullable(),
@@ -49,6 +51,7 @@ export const productInput = z
     variants: z.array(variantInput).min(1, "Add at least one size").max(40),
   })
   .superRefine((value, context) => {
+    if (value.kind === "new" && value.style === "sneakers") context.addIssue({ code: "custom", path: ["style"], message: "Only pre-loved pairs use the Style filter" })
     if (value.kind === "preloved" && !value.condition) context.addIssue({ code: "custom", path: ["condition"], message: "Pre-loved pairs need a condition grade" })
     if (value.kind === "new" && value.condition) context.addIssue({ code: "custom", path: ["condition"], message: "Brand-new pairs have no condition grade" })
     const skus = value.variants.map((variant) => variant.sku.toLowerCase())

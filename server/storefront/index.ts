@@ -77,11 +77,11 @@ export async function saleData(kind: "new" | "preloved", query: ProductQuery) {
 async function tabbedListingData(scope: "new-arrivals" | "sale", kind: "new" | "preloved", query: ProductQuery, pageSize: number) {
   const collectionFor = (selected: "new" | "preloved") =>
     scope === "sale" || selected === "new" ? scope : undefined
-  const activeQuery = { ...query, collection: collectionFor(kind), kind, sort: query.sort ?? "newest", page: 1, pageSize } as ProductQuery
+  const activeQuery = { ...query, collection: collectionFor(kind), kind, style: kind === "preloved" ? query.style : undefined, sort: query.sort ?? "newest", page: 1, pageSize } as ProductQuery
   const otherKind = kind === "new" ? "preloved" : "new"
   const baseQuery = (selected: "new" | "preloved"): ProductQuery =>
     ({ collection: collectionFor(selected), kind: selected, sort: "newest", page: 1, pageSize: 1 })
-  const hasSelection = Boolean(query.gender?.length || query.sizes?.length || query.brands?.length ||
+  const hasSelection = Boolean((kind === "preloved" && query.style) || query.gender?.length || query.sizes?.length || query.brands?.length ||
     query.condition?.length || query.priceMin !== undefined || query.priceMax !== undefined)
   const service = catalog()
   const context = retailContext()
@@ -128,9 +128,13 @@ export async function searchData(query: ProductQuery) {
 
 async function resultsWithFilters(query: ProductQuery) {
   const service = catalog()
-  const [brands, results] = await Promise.all([service.brands(currentStoreId()), service.queryProducts(query, retailContext())])
-  const { price, sizes, conditions } = results.facets
+  const [brands, results] = await Promise.all([service.brands(currentStoreId()), service.queryProducts({ ...query, includeStyleFacets: true }, retailContext())])
+  const { price, sizes, conditions, styles } = results.facets
   const filters: FilterOptions = {
+    styles: query.kind === "new" || (query.kind !== "preloved" && query.collection !== "pre-loved" && !styles.some((style) => style.count > 0)) ? undefined : [
+      { value: "sports", label: "Sports Shoes", count: styles.find((style) => style.value === "sports")?.count ?? 0 },
+      { value: "sneakers", label: "Sneakers", count: styles.find((style) => style.value === "sneakers")?.count ?? 0 },
+    ],
     conditions: CONDITION_GRADES.flatMap((grade) => {
       const count = conditions.find((entry) => entry.value === grade)?.count
       return count ? [{ value: grade, label: conditionLabel(grade), count }] : []

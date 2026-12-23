@@ -56,6 +56,7 @@ export function KindTabs({ page, tabs, active, state, results, filters, cards }:
           key={tab.id}
           href={listingHref(page.pathname, state, {
             kind: tab.id === "new" ? "new" : null,
+            style: tab.id === "new" ? null : state.style ?? null,
             condition: tab.id === "new" ? null : state.condition ?? null,
           })}
           scroll={false}
@@ -81,7 +82,7 @@ export function KindTabs({ page, tabs, active, state, results, filters, cards }:
       {cards.length === 0 ? <div className="flex flex-col items-start gap-6 rounded-xl border-2 border-border bg-background p-8 md:p-12">
         <p role="status" className="text-28 font-extrabold uppercase md:text-40">{filtered ? "No pairs found" : page.emptyTitle}</p>
         <p className="max-w-130 text-18 text-subtle-foreground">{filtered ? "Nothing matches every filter you picked. Remove one or clear them all to see more pairs." : selected.emptyText}</p>
-        <Link href={filtered ? listingHref(page.pathname, state, { gender: null, size: null, brand: null, min: null, max: null, condition: null }) : selected.seeAllHref} className={cn(buttonVariants({ tone: "ink-light", size: "md" }), "rounded-md")}>
+        <Link href={filtered ? listingHref(page.pathname, state, { style: null, gender: null, size: null, brand: null, min: null, max: null, condition: null }) : selected.seeAllHref} className={cn(buttonVariants({ tone: "ink-light", size: "md" }), "rounded-md")}>
           {filtered ? "Clear filters" : `Browse ${selected.label}`}
         </Link>
       </div> : <InfiniteProductList

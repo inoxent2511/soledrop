@@ -49,7 +49,7 @@ export function FiltersPanel({ pathname, state, options }: FiltersPanelProps) {
   const panelId = useId()
   const active = hasFilters(state)
   const activeCount = (
-    ["gender", "condition", "size", "brand", "max"] as const
+    ["style", "gender", "condition", "size", "brand", "max"] as const
   ).reduce((total, key) => total + (state[key]?.length ?? 0), 0)
 
   useEffect(() => {
@@ -107,6 +107,7 @@ export function FiltersPanel({ pathname, state, options }: FiltersPanelProps) {
               type="button"
               onClick={() =>
                 apply({
+                  style: null,
                   gender: null,
                   size: null,
                   brand: null,
@@ -122,6 +123,23 @@ export function FiltersPanel({ pathname, state, options }: FiltersPanelProps) {
           ) : null}
           <button type="button" onClick={() => setOpen(false)} className="grid size-9 place-items-center rounded-full border border-border text-20 sm:hidden" aria-label="Close filters">×</button>
         </div>
+
+        {options.styles?.length ? (
+          <FilterGroup title="Style">
+            <ul className="flex flex-col gap-3 sm:gap-5.5">
+              {options.styles.map((style) => (
+                <li key={style.value}>
+                  <Checkbox
+                    label={`${style.label} (${style.count})`}
+                    checked={state.style?.[0] === style.value}
+                    onChange={() => apply({ style: state.style?.[0] === style.value ? null : style.value })}
+                    className="gap-2.5 sm:gap-3.5"
+                  />
+                </li>
+              ))}
+            </ul>
+          </FilterGroup>
+        ) : null}
 
         <FilterGroup title="Gender">
           <ul className="flex flex-col gap-3 sm:gap-5.5">

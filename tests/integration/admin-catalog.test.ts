@@ -42,6 +42,7 @@ const input = (changes: Partial<ProductInput> = {}): ProductInput => ({
   slug: `test-runner-${Math.random().toString(36).slice(2, 8)}`,
   brandId: db().brands[0].id,
   kind: "new",
+  style: "sports",
   gender: "men",
   description: "A test pair.",
   condition: null,
@@ -65,6 +66,24 @@ beforeEach(() => {
 })
 
 describe("staff products", () => {
+  it("saves a pre-loved pair under exactly one footwear style", async () => {
+    const editor = staffAs("store_manager")
+    const created = await catalog().saveProduct(editor, meta, input({ kind: "preloved", style: "sneakers", condition: "excellent" }), {})
+    const first = await catalog().getProduct(editor, created.id)
+    expect(first.product.tags).toContain("footwear-style:sneakers")
+    await catalog().saveProduct(editor, meta, input({
+      slug: created.slug,
+      kind: "preloved",
+      style: "sports",
+      condition: "excellent",
+      tags: ["test", "footwear-style:sneakers"],
+      variants: [{ ...input().variants[0], id: first.product.variants[0].id, sku: first.product.variants[0].sku }],
+    }), { id: created.id, expectedUpdatedAt: first.updatedAt })
+    const second = await catalog().getProduct(editor, created.id)
+    expect(second.product.tags).not.toContain("footwear-style:sneakers")
+    expect(db().products.filter((product) => product.id === created.id)).toHaveLength(1)
+  })
+
   it("removes only unused brands and records the change", async () => {
     const editor = staffAs("catalogue_editor")
     const used = db().products[0].brand

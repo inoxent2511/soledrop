@@ -1,4 +1,5 @@
 import type { CurrencyCode } from "@/server/shared/money"
+import type { FootwearStyle } from "@/lib/footwear-style"
 
 export type ProductKind = "new" | "preloved"
 export type Gender = "men" | "women" | "kids" | "unisex"
@@ -130,6 +131,9 @@ export type ProductQuery = {
   collection?: string
   kind?: ProductKind
   gender?: Gender[]
+  style?: FootwearStyle
+  /** Listing sidebars need style counts; card-only queries skip the extra aggregate. */
+  includeStyleFacets?: boolean
   sizes?: string[]
   brands?: string[]
   priceMin?: number
@@ -144,6 +148,7 @@ export type ProductQuery = {
 
 export type Facets = {
   genders: { value: Gender; count: number }[]
+  styles: { value: FootwearStyle; count: number }[]
   sizes: { value: string; count: number }[]
   brands: { value: string; label: string; count: number }[]
   price: { min: number; max: number }

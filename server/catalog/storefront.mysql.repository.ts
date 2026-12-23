@@ -1,6 +1,6 @@
 import "server-only"
 
-import { and, asc, count, desc, eq, exists, gt, gte, inArray, isNotNull, lte, max, min, not, notInArray, or, Param, SQL, sql } from "drizzle-orm"
+import { and, asc, count, desc, eq, exists, gt, gte, inArray, isNotNull, lte, max, min, not, notInArray, or, Param, SQL, sql, sum } from "drizzle-orm"
 import { alias, type MySqlSelect } from "drizzle-orm/mysql-core"
 import type { CollectionRule, Facets } from "./types"
 import type { StorefrontQueries, StorefrontRepository } from "./storefront.repository"
@@ -14,6 +14,7 @@ import { editDistance, terms } from "@/server/search/match"
 import { scoredCatalogueCandidates } from "@/server/search/scored-candidates.repository"
 import { DomainError } from "@/server/shared/errors"
 import { catalogueRevision, readCatalogueProjection } from "./facet-cache.repository"
+import { SNEAKERS_STYLE_TAG } from "@/lib/footwear-style"
 
 const value = (input: unknown) => new SQL([new Param(input)])
 const choose = (condition: SQL | undefined, yes: SQL | number, no: SQL | number) => sql.fromList([sql.raw("CASE WHEN "), condition ?? value(false), sql.raw(" THEN "), typeof yes === "number" ? value(yes) : yes, sql.raw(" ELSE "), typeof no === "number" ? value(no) : no, sql.raw(" END")])
@@ -79,7 +80,9 @@ export function createMysqlStorefrontRepository(): StorefrontRepository {
       }
       const scopeNeedsPrice = Boolean(collection?.rules.some((item) => item.field === "onSale")), filterNeedsPrice = query.priceMin !== undefined || query.priceMax !== undefined
       const sizeFilter = query.sizes?.length ? exists(db.select({ id: variants.id }).from(variants).innerJoin(inventoryLevels, eq(inventoryLevels.variantId, variants.id)).where(and(eq(variants.productId, products.id), inArray(variants.sizeEu, query.sizes), gt(inventoryLevels.onHand, inventoryLevels.reserved)))) : undefined
-      const filters = and(query.gender?.length ? or(inArray(products.gender, query.gender), eq(products.gender, "unisex")) : undefined, sizeFilter, query.brands?.length ? inArray(sql.fromList([sql.raw("BINARY "), brands.slug]), query.brands) : undefined, query.condition?.length ? inArray(products.conditionGrade, query.condition) : undefined, query.priceMin !== undefined ? gte(headline, query.priceMin) : undefined, query.priceMax !== undefined ? lte(headline, query.priceMax) : undefined)
+      const isSneaker = exists(db.select({ id: productTags.id }).from(productTags).where(and(eq(productTags.id, products.id), eq(productTags.value, SNEAKERS_STYLE_TAG))))
+      const styleFilter = query.style ? and(eq(products.kind, "preloved"), query.style === "sneakers" ? isSneaker : not(isSneaker)) : undefined
+      const filters = and(styleFilter, query.gender?.length ? or(inArray(products.gender, query.gender), eq(products.gender, "unisex")) : undefined, sizeFilter, query.brands?.length ? inArray(sql.fromList([sql.raw("BINARY "), brands.slug]), query.brands) : undefined, query.condition?.length ? inArray(products.conditionGrade, query.condition) : undefined, query.priceMin !== undefined ? gte(headline, query.priceMin) : undefined, query.priceMax !== undefined ? lte(headline, query.priceMax) : undefined)
       const uniqueSizes = productListingSizes
       const facetHints = !candidates ? { forceIndex: "products_store_status_facets" } : undefined
       // MariaDB otherwise starts with each brand and rescans the entire store's product range.
@@ -87,7 +90,7 @@ export function createMysqlStorefrontRepository(): StorefrontRepository {
       const pageId = sql.fromList([sql.raw("STRAIGHT_JOIN "), products.id]).mapWith(products.id)
       const groupGender = candidates ? sql.fromList([sql.raw("STRAIGHT_JOIN "), products.gender]).mapWith(String) : products.gender
       const pageHints = queryTerms.length ? undefined : { forceIndex: query.sort === "newest" || query.sort === "oldest" ? "products_store_status_newest" : !query.sort || query.sort === "featured" ? "products_store_status_position" : "products_store_status_facets" }
-      const hasFilters = Boolean(query.gender?.length || query.sizes?.length || query.brands?.length || query.condition?.length || filterNeedsPrice)
+      const hasFilters = Boolean(query.style || query.gender?.length || query.sizes?.length || query.brands?.length || query.condition?.length || filterNeedsPrice)
       const ordering = query.sort === "title-asc" ? [asc(products.title), asc(products.position)] : query.sort === "title-desc" ? [desc(products.title), asc(products.position)] : query.sort === "newest" ? [desc(products.publishedAt), asc(products.position)] : query.sort === "oldest" ? [asc(products.publishedAt), asc(products.position)] : query.sort === "price-asc" ? [asc(headline), asc(products.position)] : query.sort === "price-desc" ? [desc(headline), asc(products.position)] : query.sort === "discount-desc" ? [desc(discounts), asc(products.position)] : query.q ? search?.constantRelevance ? [asc(products.position)] : [desc(relevance), asc(products.position)] : [desc(choose(stocked, 1, 0)), asc(products.position)]
       const productsFirst = Boolean(search?.constantRelevance) && (!query.sort || query.sort === "featured")
       const ordinaryPage = (offset: number) => joinSources(db.select({ id: pageId }).from(productsFirst ? products : root, productsFirst ? { forceIndex: "products_store_status_position" } : pageHints).$dynamic(), scopeNeedsPrice || filterNeedsPrice || ["price-asc", "price-desc", "discount-desc"].includes(query.sort ?? ""), productsFirst).where(and(scope, filters)).orderBy(...ordering, asc(products.id)).limit(pageSize).offset(offset)
@@ -110,15 +113,16 @@ export function createMysqlStorefrontRepository(): StorefrontRepository {
       // Page one never needs clamping, so its independent read can overlap facets.
       const firstPage = (query.page ?? 1) <= 1 && (query.q || query.sort && query.sort !== "featured") ? selectPageIds(0) : undefined
       const sizesQuery = joinSources(db.select({ value: sizeValue, count: count() }).from(root, facetHints).$dynamic(), scopeNeedsPrice, false, false).innerJoin(uniqueSizes, and(eq(uniqueSizes.productId, products.id), eq(uniqueSizes.storeId, actor.storeId))).where(scope).groupBy(uniqueSizes.size).orderBy(sql.fromList([sql.raw("CAST("), uniqueSizes.size, sql.raw(" AS DECIMAL(10,2))")]))
-      const facetScope = { listIds, collection: collection ? { id: collection.id, kind: collection.kind, rules: collection.rules } : null, kind: query.kind, excludeIds: query.excludeIds, q: query.q, synonyms: [...synonyms] }
+      const facetScope = { listIds, collection: collection ? { id: collection.id, kind: collection.kind, rules: collection.rules } : null, kind: query.kind, includeStyleFacets: query.includeStyleFacets, excludeIds: query.excludeIds, q: query.q, synonyms: [...synonyms] }
       const facetRows = () => readCatalogueProjection(db, actor, facetScope, cacheRevision, async () => {
-        const [groups, sizes] = await Promise.all([
+        const [groups, sizes, styleRows] = await Promise.all([
           joinSources(db.select({ gender: groupGender, brandId: products.brandId, condition: products.conditionGrade, count: count(), min: min(headline), max: max(headline) }).from(root, facetHints).$dynamic(), true, false, false).where(scope).groupBy(products.gender, products.brandId, products.conditionGrade).orderBy(min(products.position)),
           sizesQuery,
+          query.includeStyleFacets ? joinSources(db.select({ total: count(), sneakers: sum(choose(isSneaker, 1, 0)).mapWith(Number) }).from(root, facetHints).$dynamic(), scopeNeedsPrice, false, false).where(and(scope, eq(products.kind, "preloved"))) : Promise.resolve([{ total: 0, sneakers: 0 }]),
         ])
-        return { groups, sizes }
+        return { groups, sizes, styleRows }
       })
-      const [[filteredTotal], { groups, sizes }, firstIds] = await Promise.all([
+      const [[filteredTotal], { groups, sizes, styleRows }, firstIds] = await Promise.all([
         hasFilters ? joinSources(db.select({ count: count() }).from(root, facetHints).$dynamic(), scopeNeedsPrice || filterNeedsPrice).where(and(scope, filters)) : Promise.resolve([{ count: 0 }]),
         facetRows(),
         firstPage ?? Promise.resolve(undefined),
@@ -163,7 +167,8 @@ export function createMysqlStorefrontRepository(): StorefrontRepository {
         }
       } else ids = firstIds ?? await selectPageIds(offset)
       const hydrated = ids.length ? await hydrateProducts(db, actor, await db.select().from(products).where(and(eq(products.storeId, actor.storeId), eq(products.status, "active"), inArray(products.id, ids.map((row) => row.id))))) : []
-      const facets: Facets = { genders: [...genders.values()] as Facets["genders"], sizes, brands: [...brandRows.values()], conditions: [...conditions.values()] as Facets["conditions"], price: { min: groups.length ? priceMin : 0, max: groups.length ? priceMax : 0 } }
+      const sneakerTotal = Number(styleRows[0]?.sneakers ?? 0), prelovedTotal = styleRows[0]?.total ?? 0
+      const facets: Facets = { genders: [...genders.values()] as Facets["genders"], styles: query.includeStyleFacets ? [{ value: "sports", count: prelovedTotal - sneakerTotal }, { value: "sneakers", count: sneakerTotal }] : [], sizes, brands: [...brandRows.values()], conditions: [...conditions.values()] as Facets["conditions"], price: { min: groups.length ? priceMin : 0, max: groups.length ? priceMax : 0 } }
       return { products: ids.flatMap((row) => hydrated.find((product) => product.id === row.id) ?? []), total, page, pageCount, facets }
     },
     async vocabulary(actor, storeId, spellingQuery) {

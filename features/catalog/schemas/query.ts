@@ -54,8 +54,10 @@ export function parseProductQuery(params: Params): ProductQuery {
   )
   const q = first("q")?.slice(0, 80)
   const kind = first("kind")
+  const style = first("style")
   return {
     kind: kind === "new" || kind === "preloved" ? kind : undefined,
+    style: kind !== "new" && (style === "sports" || style === "sneakers") ? style : undefined,
     gender: genders.length ? genders : undefined,
     sizes: sizes.length ? sizes : undefined,
     brands: brands.length ? brands : undefined,

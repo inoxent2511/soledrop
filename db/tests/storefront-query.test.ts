@@ -39,7 +39,7 @@ for (const [engine, config] of engines) describe(engine + " indexed storefront p
   const samples: Product[] = ["Dúnk Lów", "Air Max", "Heritage Sneaker", "Runner", "Unpriced", "X".repeat(150), "Straße", "STRASSE", "𠮷".repeat(75)].map((title, position) => ({
     id: productIds[position], storeId, slug: "parity-" + position, title, brand: brands[position % 2], kind: position === 3 ? "preloved" : "new", gender: position === 2 ? "unisex" : position === 3 ? "women" : "men", status: "active", description: position === 0 ? "Bright red running shoe" : "Classic white pair", condition: position === 3 ? "excellent" : null, conditionNotes: null, images: [],
     variants: [42, 43].map((size, index) => ({ id: uuidv7(), sku: "PARITY-" + storeId.slice(-12) + "-" + position + "-" + size, size: { eu: String(size), uk: "8", us: "9", cm: "27" }, attributes: {}, weightGrams: 900, position: index })),
-    attributes: { color: position === 0 ? "red" : "white" }, customFields: {}, collections: [], tags: position === 1 ? ["retro"] : [], position, publishedAt: at, seo: {},
+    attributes: { color: position === 0 ? "red" : "white" }, customFields: {}, collections: [], tags: position === 1 ? ["retro"] : position === 3 ? ["footwear-style:sneakers"] : [], position, publishedAt: at, seo: {},
   }))
   const lists: PriceList[] = [{ id: uuidv7(), code: "base", currency: "PKR", customerGroup: null, priority: 0, startsAt: null, endsAt: null }, { id: uuidv7(), code: "wholesale", currency: "PKR", customerGroup: "wholesale", priority: 20, startsAt: null, endsAt: null }]
   const groups: Collection[] = [
@@ -76,7 +76,7 @@ for (const [engine, config] of engines) describe(engine + " indexed storefront p
   })
   const cases: ProductQuery[] = [
     {}, ...["featured", "title-asc", "title-desc", "newest", "oldest", "price-asc", "price-desc", "discount-desc"].map((sort) => ({ sort } as ProductQuery)),
-    { page: 2, pageSize: 2 }, { page: 999, pageSize: 2 }, { gender: ["men"] }, { gender: ["women"], sizes: ["42"] }, { brands: ["nike"], priceMin: 11000 }, { brands: ["NIKE"] }, { priceMax: 12000 }, { condition: ["excellent"] }, { kind: "preloved" }, { excludeIds: [samples[0].id] },
+    { page: 2, pageSize: 2 }, { page: 999, pageSize: 2 }, { gender: ["men"] }, { gender: ["women"], sizes: ["42"] }, { brands: ["nike"], priceMin: 11000 }, { brands: ["NIKE"] }, { priceMax: 12000 }, { condition: ["excellent"] }, { kind: "preloved" }, { kind: "preloved", style: "sneakers", includeStyleFacets: true }, { kind: "preloved", style: "sports", includeStyleFacets: true }, { excludeIds: [samples[0].id] },
     ...["manual", "sale", "recent", "retro", "case-tag", "missing"].map((collection) => ({ collection })),
     ...["nike", "dunk", "dukn", "dun", "red dunk", "trainers", "42", samples[0].variants[0].sku, "nonexistent", "!!!", "running", "runnign", "new balance", "xxxxxxxxxx", "nike' OR 1=1; --", "strasse", "straße", "𠮷𠮷𠮷"].map((q) => ({ q })),
   ]

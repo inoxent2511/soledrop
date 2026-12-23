@@ -95,7 +95,7 @@ describe("saved local store", () => {
     const image = await mediaService().upload(staff, meta, { name: "new-shoe.png", bytes }, "White shoe")
     const uploadedBytes = (await mediaService().file(image.id))!.data
     const brand = await staffCatalog().createBrand(staff, meta, "Saved brand")
-    const product = await staffCatalog().saveProduct(staff, meta, { title: "Saved shoe", slug: "saved-shoe", brandId: brand.id, kind: "preloved", gender: "unisex", condition: "excellent", conditionNotes: null, description: "Uploaded through admin", images: [{ url: image.url, alt: image.alt, width: image.width, height: image.height, role: "card" }], variants: [{ sku: "LOCAL-42", size: { eu: "42", uk: "8", us: "9", cm: "27" }, weightGrams: 900, price: 100000, compareAt: null }], tags: [], collections: [], seo: {} }, {})
+    const product = await staffCatalog().saveProduct(staff, meta, { title: "Saved shoe", slug: "saved-shoe", brandId: brand.id, kind: "preloved", style: "sports", gender: "unisex", condition: "excellent", conditionNotes: null, description: "Uploaded through admin", images: [{ url: image.url, alt: image.alt, width: image.width, height: image.height, role: "card" }], variants: [{ sku: "LOCAL-42", size: { eu: "42", uk: "8", us: "9", cm: "27" }, weightGrams: 900, price: 100000, compareAt: null }], tags: [], collections: [], seo: {} }, {})
     expect(await catalog().getActiveProductById(product.id, { storeId, customerGroup: null })).toBeNull()
     await staffCatalog().setStatus(staff, meta, product.id, "active", product.updatedAt)
     expect((await catalog().getActiveProductById(product.id, { storeId, customerGroup: null }))?.id).toBe(product.id)

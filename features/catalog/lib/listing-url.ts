@@ -4,6 +4,7 @@ export type RawParams = Record<string, string | string[] | undefined>
 /** Listing keys the page scope (`kind`), filters, sort, view and pagination own (see parseProductQuery). */
 const LISTING_KEYS = [
   "kind",
+  "style",
   "gender",
   "size",
   "brand",
@@ -36,6 +37,10 @@ export function toListingState(params: RawParams): ListingState {
     )
     if (genders.length) state.gender = genders
     else delete state.gender
+  }
+  if (state.style) {
+    if (state.kind?.[0] === "new" || !["sports", "sneakers"].includes(state.style[0])) delete state.style
+    else state.style = [state.style[0]]
   }
   return state
 }
@@ -82,7 +87,7 @@ export function toggleValue(
  * Brand New / Pre-Loved links open it as its own page (D-045), and filter changes keep it.
  */
 export function hasFilters(state: ListingState): boolean {
-  return ["gender", "size", "brand", "min", "max", "condition"].some(
+  return ["style", "gender", "size", "brand", "min", "max", "condition"].some(
     (key) => state[key as ListingKey]?.length
   )
 }
