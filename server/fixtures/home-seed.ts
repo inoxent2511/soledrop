@@ -9,9 +9,7 @@ export const homeSeed: HomeContent = {
   description: "Discover new and pre-loved footwear from the brands you love — at prices that make sense.",
   buttons: [{ label: "New shoes", href: "/collections/brand-new" }, { label: "Pre-loved", href: "/pre-loved" }],
   slides: [
-    { src: "/images/site/hero-1.jpg", alt: "Volt green Nike trainer on a lime background" },
-    { src: "/images/site/hero-2.jpg", alt: "Runner wearing neon Reebok running shoes on a concrete floor" },
-    { src: "/images/site/collection-banner.jpg", alt: "Neon adidas running shoe lit in green and violet" },
+    { src: "/images/site/category-style-2.png", alt: "Athletic shoes on a studio display" },
   ],
   categories: [
     { title: ["Brand", "New"], href: "/collections/brand-new", image: { src: "/images/site/category-brand-new.png", alt: "" } },

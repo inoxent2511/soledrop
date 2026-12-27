@@ -182,7 +182,7 @@ export async function productPageData(slug: string) {
   const storeId = currentStoreId()
   const service = catalog()
   const [related, attributes, freeDeliveryOver, delivery] = await Promise.all([
-    service.related(product, retailContext()),
+    service.related(product, retailContext(), 5),
     service.attributeDefinitions(storeId),
     freeDeliveryThreshold(),
     deliveryRates(),

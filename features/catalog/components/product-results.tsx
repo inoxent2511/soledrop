@@ -53,7 +53,7 @@ export function ProductResults({ pathname, state, view, products, total, page, p
       initialPageCount={pageCount}
       initialTotal={total}
       endpoint={endpoint}
-      className={cn("grid gap-3 md:gap-5", view === "grid" ? "catalog-card-grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" : "grid-cols-1")}
+      className={cn("sd-results-grid grid gap-3 md:gap-5", view === "grid" ? "catalog-card-grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4" : "grid-cols-1")}
       layout={view === "list" ? "row" : "grid"}
     />
   </div>

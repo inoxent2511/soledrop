@@ -130,7 +130,7 @@ export function FeaturedDrops({ slides }: { slides: FeaturedSlide[] }) {
     <section
       aria-roledescription="carousel"
       aria-label="Featured drops"
-      className="relative bg-foreground py-10 text-background md:py-14"
+      className="sd-featured relative bg-foreground py-10 text-background md:py-14"
       onPointerEnter={() => setHeld(true)}
       onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}

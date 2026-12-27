@@ -36,7 +36,7 @@ export function ProductCard({
   return (
     <article
       className={cn(
-        "flex h-full min-w-0 flex-col rounded-xl bg-background p-2.5 outline-1 outline-border md:p-3",
+        "sd-product-card flex h-full min-w-0 flex-col rounded-xl bg-background p-2.5 outline-1 outline-border md:p-3",
         compact && "max-sm:rounded-lg max-sm:p-2",
         row && "sm:flex-row sm:gap-8"
       )}
@@ -46,7 +46,7 @@ export function ProductCard({
         tabIndex={-1}
         aria-hidden="true"
         className={cn(
-          "relative block aspect-square overflow-hidden rounded-lg bg-well",
+          "sd-product-image relative block aspect-square overflow-hidden rounded-lg bg-well",
           row && "sm:w-60 sm:shrink-0 lg:w-91"
         )}
       >
@@ -74,13 +74,13 @@ export function ProductCard({
 
       <div
         className={cn(
-          "flex flex-1 flex-col gap-2.5 pt-3 md:gap-3 md:pt-3.5",
+          "sd-product-details flex flex-1 flex-col gap-2.5 pt-3 md:gap-3 md:pt-3.5",
           compact && "max-sm:gap-1.5 max-sm:pt-2",
           row && "sm:max-w-120 sm:justify-center sm:pt-0"
         )}
       >
         <div className="flex min-h-10 items-start justify-between gap-2 max-sm:flex-col max-sm:gap-0">
-          <Heading className="min-w-0 flex-1 text-16 leading-5 font-semibold tracking-tight-1 md:text-17 max-sm:h-8 max-sm:w-full max-sm:flex-none max-sm:text-14 max-sm:leading-4">
+          <Heading className="sd-product-name min-w-0 flex-1 text-16 leading-5 font-semibold tracking-tight-1 md:text-17 max-sm:h-8 max-sm:w-full max-sm:flex-none max-sm:text-14 max-sm:leading-4">
             <Link href={href} title={product.title} className="line-clamp-2 hover:underline">
               {product.title}
             </Link>
@@ -110,7 +110,7 @@ export function ProductCard({
                 </span>
               ) : null}
               {product.condition ? (
-                <span className={cn("flex h-7 min-w-0 items-center rounded border px-2 text-14 font-semibold", CONDITION_BADGE_TONES[product.condition], compact && "max-sm:h-6 max-sm:truncate max-sm:px-1.5 max-sm:text-xs")}>
+                <span className={cn("flex h-7 min-w-0 items-center rounded border px-2 text-14 font-semibold", CONDITION_BADGE_TONES[product.condition], `sd-condition-${product.condition}`, compact && "max-sm:h-6 max-sm:truncate max-sm:px-1.5 max-sm:text-xs")}>
                   {conditionLabel(product.condition)}
                 </span>
               ) : null}
@@ -119,7 +119,7 @@ export function ProductCard({
               href={href}
               className={cn(
                 buttonVariants({ tone: "brand", size: "card" }),
-                "mt-auto w-full",
+                "sd-card-cta mt-auto w-full",
                 compact && "max-sm:h-10 max-sm:px-2 max-sm:text-xs"
               )}
             >

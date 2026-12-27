@@ -21,14 +21,21 @@ export function Hero({ children, content }: { children: ReactNode; content: Home
   return (
     <section
       aria-labelledby="hero-title"
-      className="grid min-w-0 bg-foreground text-background lg:grid-cols-2"
+      className="sd-hero grid min-w-0 bg-foreground text-background lg:grid-cols-2"
     >
       <div className="home-hero-copy flex min-w-0 flex-col items-start justify-center px-4 py-5 sm:pt-9 sm:pb-10 md:px-10 lg:py-8 xl:px-16 3xl:pe-8 3xl:py-12">
         <h1
           id="hero-title"
           className="flex max-w-full flex-col text-[clamp(2.1rem,9vw,2.8rem)] leading-hero font-black wrap-anywhere uppercase sm:text-[clamp(2.5rem,11vw,3.25rem)] md:text-[clamp(3.25rem,6vw,4.75rem)] lg:text-[clamp(3rem,5vw,6rem)]"
         >
-          {content.heading.some(Boolean) ? content.heading.map((line, index) => <span key={index} className={index % 2 ? "text-brand" : undefined}>{line}</span>) : <span>Sole Drop</span>}
+          {content.heading.some(Boolean) ? (
+            content.heading.length === 4 ? (
+              <>
+                <span>{content.heading.slice(0, 2).join(" ")}{" "}</span>
+                <span className="text-brand">{content.heading.slice(2).join(" ")}</span>
+              </>
+            ) : content.heading.map((line, index) => <span key={index} className={index % 2 ? "text-brand" : undefined}>{line}{index < content.heading.length - 1 ? " " : ""}</span>)
+          ) : <span>Sole Drop</span>}
         </h1>
         <p className="max-w-156 pt-2.5 text-14 leading-snug font-medium wrap-anywhere text-muted-foreground sm:pt-3.5 sm:text-16 sm:leading-relaxed md:text-20 3xl:pt-5.25 3xl:text-22">
           {content.description}
@@ -55,7 +62,7 @@ export function ShopByCategory({ categories }: { categories: HomeContent["catego
   return (
     <section
       aria-labelledby="categories-title"
-      className="py-7 sm:py-10 md:py-16 3xl:py-24"
+      className="sd-categories py-7 sm:py-10 md:py-16 3xl:py-24"
     >
       <Container className="flex flex-col gap-4 sm:gap-6 md:gap-8">
         <div className="lg:px-6 2xl:px-8">
@@ -137,7 +144,7 @@ export function ProductSection({
   return (
     <section
       aria-labelledby={id}
-      className="bg-surface py-7 sm:py-10 md:py-16 3xl:py-24"
+      className="sd-product-section bg-surface py-7 sm:py-10 md:py-16 3xl:py-24"
     >
       <Container className="flex flex-col gap-4 sm:gap-6 md:gap-8 3xl:gap-12">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
@@ -171,7 +178,7 @@ export function NewArrivalSection({
   return (
     <section
       aria-labelledby="new-arrival-title"
-      className="bg-surface py-7 sm:py-10 md:py-16 3xl:py-24"
+      className="sd-product-section bg-surface py-7 sm:py-10 md:py-16 3xl:py-24"
     >
       <Container>
         <NewArrivalSwitch

@@ -38,9 +38,9 @@ export function HeroCarousel({ slides, initial = 0 }: { slides: HeroSlide[]; ini
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="w-full bg-foreground"
+      className="sd-hero-carousel w-full bg-foreground"
     >
-      <div className="relative w-full overflow-hidden" style={{ aspectRatio }}>
+      <div className="sd-hero-photo relative w-full overflow-hidden" style={{ aspectRatio }}>
         {slides.map((slide, index) => {
           const ratio = slide.width && slide.height ? slide.width / slide.height : null
           return <div
@@ -63,7 +63,7 @@ export function HeroCarousel({ slides, initial = 0 }: { slides: HeroSlide[]; ini
         })}
       </div>
       {slides.length > 1 ? (
-        <div className="flex h-8 items-center justify-center gap-3.5 bg-foreground sm:h-10">
+        <div className="sd-hero-controls flex h-8 items-center justify-center gap-3.5 bg-foreground sm:h-10">
           {slides.map((slide, index) => (
             <button
               key={`${slide.src}-${index}`}

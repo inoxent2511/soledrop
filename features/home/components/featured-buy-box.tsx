@@ -79,11 +79,11 @@ export function FeaturedBuyBox({
   }
 
   return (
-    <div className="flex w-full max-w-150 flex-col gap-7 md:gap-9">
-      <div className="flex flex-col gap-5 md:gap-7">
+    <div className="flex w-full max-w-150 flex-col gap-9.5">
+      <div className="flex flex-col gap-7.75">
         <div className="flex flex-col gap-3.5">
           <p className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span className="text-16 font-medium text-brand md:text-20">
+            <span className="text-18 font-medium text-brand md:text-24">
               FEATURED DROP
             </span>
             <span
@@ -95,27 +95,22 @@ export function FeaturedBuyBox({
               {KIND_BADGE[product.kind].label}
             </span>
           </p>
-          <h2 className="text-28 leading-tight font-bold md:text-40 3xl:text-50">
+          <h2 className="text-34 font-bold md:text-48 3xl:text-56">
             {product.title}
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
           <p className="flex flex-wrap items-baseline gap-x-4 uppercase">
-            <span className="text-30 font-bold text-brand md:text-40">
+            <span className="text-34 font-bold text-brand md:text-48">
               {formatPrice(product.price.amount, product.price.currency)}
             </span>
             {product.price.compareAt ? (
-              <s className="text-17 font-medium text-muted-foreground md:text-22">
+              <s className="text-20 font-medium text-muted-foreground md:text-26">
                 <span className="sr-only">Was </span>
                 {formatPrice(product.price.compareAt, product.price.currency)}
               </s>
             ) : null}
           </p>
-          {product.price.discountPercent ? (
-            <span className="inline-flex h-9 items-center rounded-sm bg-brand px-3 text-16 font-bold text-brand-foreground md:h-12 md:px-4 md:text-22">
-              {product.price.discountPercent}% OFF
-            </span>
-          ) : null}
         </div>
       </div>
 
@@ -134,7 +129,7 @@ export function FeaturedBuyBox({
           {product.condition ? (
             <div className="flex flex-col items-start gap-3.5">
               <p className="text-20 font-semibold md:text-26">Condition</p>
-              <ConditionDialog grade={product.condition} onDark />
+              <ConditionDialog grade={product.condition} />
             </div>
           ) : null}
         </div>
@@ -142,7 +137,7 @@ export function FeaturedBuyBox({
         <SizePicker
           legend="Select size (EUR)"
           legendClassName="text-20 font-semibold uppercase md:text-24"
-          variant="featured"
+          variant="pdp"
           options={product.sizes.map((size) => ({
             variantId: size.variantId,
             label: size.eu,
@@ -160,16 +155,16 @@ export function FeaturedBuyBox({
       )}
 
       {preloved ? null : (
-        <div className="flex flex-wrap items-end justify-between gap-4 pt-1 md:gap-6 md:ps-1.25 md:pt-2.5">
+        <div className="flex flex-wrap items-end justify-between gap-6 ps-1.25 pt-2.5">
           <div className="flex flex-col gap-3.5">
             <p
               id={`${id}-qty`}
-              className="text-17 font-medium uppercase md:text-22"
+              className="text-20 font-medium uppercase md:text-26"
             >
               Quantity
             </p>
             <QuantityStepper
-              tone="dark"
+              tone="light"
               value={quantity}
               max={max}
               onChange={setQuantity}
@@ -177,20 +172,20 @@ export function FeaturedBuyBox({
           </div>
           <Link
             href="/size-guide"
-            className="-mb-1.5 text-16 font-bold uppercase underline underline-offset-4 hover:text-brand md:text-22"
+            className="-mb-1.5 text-20 font-bold uppercase underline underline-offset-4 hover:text-brand md:text-26"
           >
             Size guide
           </Link>
         </div>
       )}
 
-      <div className="flex flex-col gap-3 pt-0.75 md:gap-5">
+      <div className="flex flex-col gap-5.75 pt-0.75">
         <button
           type="button"
           onClick={onAdd}
           disabled={!product.inStock || add.isPending}
           className={cn(
-            buttonVariants({ tone: "brand-on-ink", size: "lg" }),
+            buttonVariants({ tone: "brand", size: "lg" }),
             "w-full"
           )}
         >
@@ -203,7 +198,7 @@ export function FeaturedBuyBox({
         <Link
           href={`/products/${product.slug}`}
           className={cn(
-            buttonVariants({ tone: "outline-dark", size: "lg" }),
+            buttonVariants({ tone: "outline", size: "lg" }),
             "w-full"
           )}
         >
@@ -215,7 +210,7 @@ export function FeaturedBuyBox({
           aria-live="polite"
           className={cn(
             "text-16 font-semibold empty:hidden",
-            status?.tone === "ok" ? "text-brand" : "text-background"
+            status?.tone === "ok" ? "text-emerald-700" : "text-destructive"
           )}
         >
           {status ? (

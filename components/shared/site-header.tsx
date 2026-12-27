@@ -25,7 +25,7 @@ export async function SiteHeader({ variant = "full" }: SiteHeaderProps) {
   const sections = variant === "full" ? await navigationData() : []
 
   return (
-    <header className="sticky top-0 z-nav bg-foreground text-background shadow-header-rule">
+    <header className="sd-site-header sticky top-0 z-nav bg-foreground text-background shadow-header-rule">
       {/* Below lg a flex row whose logo cell may shrink (BUG-001: two equal grid columns were narrower than menu + logo at 390). */}
       <Container className="flex h-14 items-center justify-between gap-3 lg:grid lg:grid-cols-header lg:h-21.5 3xl:items-start">
         <div className="flex min-w-0 items-center gap-2 sm:gap-3 3xl:pt-6.75">

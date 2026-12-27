@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic"
 /** Home is the only screen with the announcement bar above the header (design 01). */
 export default function HomeLayout({ children }: { children: ReactNode }) {
   return (
-    <>
+    <div className="sd-storefront sd-home">
       <AnnouncementBar />
       <SiteHeader />
       <main id="main" tabIndex={-1}>
@@ -29,6 +29,6 @@ export default function HomeLayout({ children }: { children: ReactNode }) {
         <WhatsappIcon className="size-8" />
       </a>
       <AnalyticsConsent />
-    </>
+    </div>
   )
 }

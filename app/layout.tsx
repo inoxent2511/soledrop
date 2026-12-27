@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next"
-import { Montserrat } from "next/font/google"
 import localFont from "next/font/local"
 
 import "./globals.css"
@@ -13,12 +12,13 @@ import { cn } from "@/lib/utils"
 // Inter 3.19 (OFL, app/fonts/inter-LICENSE.txt): the build Figma sets the design in. Google's Inter 4
 // gives "1" and several letters narrower advances, shifting every price and label (D-037).
 const inter = localFont({ src: "./fonts/inter-3.19-roman.var.woff2", weight: "100 900", variable: "--font-inter", display: "swap" })
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
+const montserrat = localFont({
+  src: "./fonts/montserrat-latin.woff2",
+  weight: "100 900",
   variable: "--font-montserrat",
   display: "swap",
 })
+const anton = localFont({ src: "./fonts/anton-latin.woff2", weight: "400", variable: "--font-anton", display: "swap" })
 
 export const metadata: Metadata = {
   metadataBase: new URL(serverSiteUrl()),
@@ -49,7 +49,7 @@ export default function RootLayout({
       lang={siteConfig.locale}
       dir={siteConfig.dir}
       suppressHydrationWarning
-      className={cn("antialiased", inter.variable, montserrat.variable)}
+      className={cn("antialiased", inter.variable, montserrat.variable, anton.variable)}
     >
       <body>
         <a

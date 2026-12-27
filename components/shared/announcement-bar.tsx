@@ -9,7 +9,7 @@ export async function AnnouncementBar() {
   const messages = [...announcementMessages(content.announcement), content.deliveryAnnouncement ?? defaultDeliveryAnnouncement].filter(Boolean)
   if (!messages.length) return null
   return (
-    <div className="flex min-h-8 items-center overflow-hidden bg-brand py-1 text-12 font-semibold text-brand-foreground md:min-h-9 md:text-14" aria-label="Store announcements">
+    <div className="sd-announcement flex min-h-8 items-center overflow-hidden bg-brand py-1 text-12 font-semibold text-brand-foreground md:min-h-9 md:text-14" aria-label="Store announcements">
       <p className="sr-only">{messages.join(". ")}</p>
       <p aria-hidden="true" className="hidden w-full px-4 text-center motion-reduce:block">{messages[0]}</p>
       <div aria-hidden="true" className="flex w-max animate-marquee motion-reduce:hidden">

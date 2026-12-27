@@ -369,7 +369,7 @@ const collection = (
   description,
   kind: "manual",
   rules: [],
-  image: collectionImage("collection-banner.jpg"),
+  image: collectionImage("category-style-2.png"),
   position,
   seo: {},
 })

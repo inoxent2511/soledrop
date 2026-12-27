@@ -84,9 +84,9 @@ export function HomeEditor({ initial, canPublish, canUpload }: { initial: HomeRe
           <AdminField formId={id} name="delivery-announcement" label="Message 4" value={form.deliveryAnnouncement ?? defaultDeliveryAnnouncement} maxLength={90} onChange={(event) => update({ deliveryAnnouncement: event.target.value })} />
         </div>
       </AdminCard>
-      <AdminCard title="Homepage hero text & buttons" description="These words and links stay on the left while you replace the hero photos.">
+      <AdminCard title="Homepage hero text & buttons" description="The four heading parts display as two lines: parts 1 and 2 on the first line, parts 3 and 4 in green on the second. The text and buttons stay over the hero photos.">
         <div className="flex flex-col gap-4">
-          <div className="grid gap-3 sm:grid-cols-2">{form.heading.map((line, index) => <AdminField key={index} formId={id} name={`heading-${index}`} label={`Heading line ${index + 1}`} value={line} maxLength={30} onChange={(event) => update({ heading: form.heading.map((text, at) => at === index ? event.target.value : text) as HomeContent["heading"] })} />)}</div>
+          <div className="grid gap-3 sm:grid-cols-2">{form.heading.map((line, index) => <AdminField key={index} formId={id} name={`heading-${index}`} label={`Line ${index < 2 ? 1 : 2}, part ${index % 2 + 1}`} value={line} maxLength={30} onChange={(event) => update({ heading: form.heading.map((text, at) => at === index ? event.target.value : text) as HomeContent["heading"] })} />)}</div>
           <AdminTextarea formId={id} name="description" label="Hero description" value={form.description} maxLength={600} onChange={(event) => update({ description: event.target.value })} />
           {form.buttons.map((button, index) => <div key={index} className="grid gap-3 sm:grid-cols-2">
             <AdminField formId={id} name={`button-${index}`} label={`Button ${index + 1} label`} value={button.label} maxLength={40} onChange={(event) => update({ buttons: form.buttons.map((row, at) => at === index ? { ...row, label: event.target.value } : row) })} />
