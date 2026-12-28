@@ -11,7 +11,7 @@ import {
   TopBrands,
   WhySoleDrop,
 } from "@/features/home/components/home-sections"
-import { homeData, stockByVariant } from "@/server/storefront"
+import { homeData } from "@/server/storefront"
 import { catalog } from "@/server/catalog"
 import { contentRepository } from "@/server/content"
 import { emptyHome } from "@/server/content/home-types"
@@ -46,7 +46,7 @@ export default async function HomePage() {
             content: (
               <FeaturedBuyBox
                 product={toCardProduct(product)}
-                stock={stockByVariant(product)}
+                description={product.description}
               />
             ),
           }))}

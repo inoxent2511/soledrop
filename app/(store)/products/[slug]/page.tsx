@@ -135,17 +135,17 @@ export default async function ProductPage({ params }: Props) {
     <>
       <JsonLd data={jsonLd} />
       <RecordView product={viewed} />
-      <Container className="sd-pdp-crumbs flex flex-wrap items-center gap-2 pt-6 text-sm text-[#777] md:pt-8">
+      <Container className="sd-pdp-crumbs flex flex-wrap items-center gap-2 pt-6 text-sm text-subtle-foreground md:pt-8">
         <Link href="/" className="hover:underline">Home</Link><span>/</span>
         <Link href={preloved ? "/pre-loved" : "/collections/brand-new"} className="hover:underline">{preloved ? "Pre-Loved" : "Brand New"}</Link><span>/</span>
-        <span className="font-semibold text-[#151515]">{product.title}</span>
+        <span className="font-semibold text-foreground">{product.title}</span>
       </Container>
       <Container className="sd-pdp-main grid items-start gap-8 pt-6 pb-8 md:pt-8 lg:grid-cols-2 lg:gap-12 3xl:gap-14.75">
         <ProductGallery images={galleryImages(product.images).map((image) => ({ url: image.url, alt: image.alt }))} title={product.title} />
 
         <div className="sd-pdp-details flex flex-col 3xl:pt-5">
           <div className="flex flex-col border-b border-border pb-4.75 3xl:w-200">
-            <p className="mb-2 w-fit rounded-full bg-[#f1f1ef] px-4 py-1.5 text-xs font-bold uppercase">{preloved ? "Pre-Loved" : "Brand New"}</p>
+            <p className="mb-2 w-fit rounded-full bg-surface px-4 py-1.5 text-xs font-bold uppercase">{preloved ? "Pre-Loved" : "Brand New"}</p>
             <h1 className="sd-display text-5xl leading-none uppercase md:text-6xl">{product.title}</h1>
             <div className="flex flex-col gap-3.5 pt-5 3xl:ps-0.25 3xl:pt-10">
               <p className="flex flex-wrap items-start gap-x-7.5 gap-y-2">
@@ -180,7 +180,7 @@ export default async function ProductPage({ params }: Props) {
           </div>
         </div>
       </Container>
-      <Container className="sd-pdp-trust pb-8 md:pb-12"><TrustRow freeDeliveryOver={freeDeliveryOver} /></Container>
+      <Container className="sd-pdp-trust pb-8 md:pb-12"><TrustRow kind={product.kind} freeDeliveryOver={freeDeliveryOver} /></Container>
 
       {related.length ? (
         <section aria-labelledby="related-title" className={cn("py-14 md:py-20", preloved ? "3xl:pt-22.25 3xl:pb-37.25" : "3xl:py-30")}>

@@ -88,7 +88,7 @@ export function QuickAdd({ product, compact = false }: { product: CardProduct; c
           type="button"
           onClick={onAdd}
           disabled={soldOut || add.isPending}
-          className={cn(buttonVariants({ tone: "brand", size: "card" }), "w-full", compact && "max-sm:h-10 max-sm:px-1 max-sm:text-xs")}
+          className={cn(buttonVariants({ tone: "brand", size: "card" }), "sd-card-cta w-full", compact && "max-sm:h-10 max-sm:px-2 max-sm:text-xs")}
         >
           {soldOut ? "Sold out" : add.isPending ? "Adding…" : message?.tone === "ok" ? "Added ✓" : "Add to cart"}
           <span className="sr-only">: {product.title}</span>

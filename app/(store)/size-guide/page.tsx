@@ -33,7 +33,7 @@ export default function SizeGuidePage() {
 
           <section aria-labelledby="measure-title" className="pt-8 md:pt-12">
             <div className="flex flex-col gap-6 rounded-panel bg-foreground p-6 text-background md:gap-7.75 md:p-10">
-              <h2 id="measure-title" className="text-24 font-extrabold uppercase md:text-32">
+              <h2 id="measure-title" className="sd-display text-24 font-extrabold uppercase md:text-32">
                 How to measure your foot
               </h2>
               <ol className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4 xl:gap-3.25 3xl:flex">

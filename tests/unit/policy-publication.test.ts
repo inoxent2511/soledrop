@@ -9,10 +9,9 @@ import { termsDocument } from "@/content/terms"
 import { PolicyDocument } from "@/features/content/components/policy-document"
 
 describe.each([termsDocument, privacyDocument, shippingDocument, returnsDocument])("$title", (document) => {
-  it("shows the publication date and business name without the draft notice", () => {
+  it("shows the business name without an on-page date or draft notice", () => {
     const html = renderToStaticMarkup(createElement(PolicyDocument, { document }))
-    expect(html).toContain("Effective date:")
-    expect(html).toContain("11/11/2026")
+    expect(html).not.toContain("Effective date:")
     expect(html).toContain("SOLEDROP")
     expect(html).not.toContain("Soledrop")
     expect(html).not.toContain("[DATE OF PUBLICATION]")

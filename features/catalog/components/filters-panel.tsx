@@ -7,10 +7,11 @@ import {
   useRef,
   useState,
   useTransition,
+  type CSSProperties,
   type ReactNode,
 } from "react"
 
-import { CheckIcon } from "@/components/icons"
+import { CheckIcon, SearchIcon } from "@/components/icons"
 import {
   hasFilters,
   listingHref,
@@ -38,8 +39,8 @@ type FiltersPanelProps = {
 }
 
 /**
- * The listing's filter sidebar (Frame 140): gender, EU size, brand (searchable) and an upper price
- * limit. Every change is a navigation, so the URL stays the source of truth and the back button
+ * Shared listing filters for style, gender, condition, EU size, brand, and price range.
+ * Every change is a navigation, so the URL stays the source of truth and the back button
  * undoes a filter. Below `lg` the panel folds behind a Filters button.
  */
 export function FiltersPanel({ pathname, state, options }: FiltersPanelProps) {
@@ -49,7 +50,7 @@ export function FiltersPanel({ pathname, state, options }: FiltersPanelProps) {
   const panelId = useId()
   const active = hasFilters(state)
   const activeCount = (
-    ["style", "gender", "condition", "size", "brand", "max"] as const
+    ["style", "gender", "condition", "size", "brand", "min", "max"] as const
   ).reduce((total, key) => total + (state[key]?.length ?? 0), 0)
 
   useEffect(() => {
@@ -94,33 +95,34 @@ export function FiltersPanel({ pathname, state, options }: FiltersPanelProps) {
         aria-labelledby={`${panelId}-title`}
         aria-busy={pending}
         className={cn(
-          "flex-col rounded-2xl bg-background px-5 pt-5 pb-6 outline-2 outline-border max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-81 max-sm:max-h-[88dvh] max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-b-none max-sm:px-4 max-sm:pt-0 max-sm:pb-0 lg:flex",
+          "flex-col rounded-2xl bg-background px-5 pt-5 pb-6 outline-2 outline-border max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-81 max-sm:overflow-y-auto max-sm:overscroll-contain max-sm:rounded-b-none max-sm:px-4 max-sm:pt-0 max-sm:pb-0 lg:flex",
+          "sd-catalog-filters",
           open ? "flex" : "hidden"
         )}
       >
         <div className="box-content flex h-6 items-center justify-between pb-8 max-sm:sticky max-sm:top-0 max-sm:z-10 max-sm:h-14 max-sm:shrink-0 max-sm:border-b max-sm:border-border max-sm:bg-background max-sm:pb-0">
           <h2 id={`${panelId}-title`} className="text-20 font-semibold max-sm:text-18">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="sd-filter-heading-icon"><path d="M3 6h18M3 12h18M3 18h18M8 3v6M16 9v6M8 15v6" /></svg>
             Filters
           </h2>
-          {active ? (
-            <button
-              type="button"
-              onClick={() =>
-                apply({
-                  style: null,
-                  gender: null,
-                  size: null,
-                  brand: null,
-                  min: null,
-                  max: null,
-                  condition: null,
-                })
-              }
-              className="text-20 font-medium text-destructive hover:underline max-sm:ms-auto max-sm:me-4 max-sm:text-14"
-            >
-              Clear All
-            </button>
-          ) : null}
+          <button
+            type="button"
+            disabled={!active}
+            onClick={() =>
+              apply({
+                style: null,
+                gender: null,
+                size: null,
+                brand: null,
+                min: null,
+                max: null,
+                condition: null,
+              })
+            }
+            className="text-20 font-medium text-destructive hover:underline disabled:cursor-default disabled:no-underline max-sm:ms-auto max-sm:me-4 max-sm:text-14"
+          >
+            Clear All
+          </button>
           <button type="button" onClick={() => setOpen(false)} className="grid size-9 place-items-center rounded-full border border-border text-20 sm:hidden" aria-label="Close filters">×</button>
         </div>
 
@@ -130,7 +132,8 @@ export function FiltersPanel({ pathname, state, options }: FiltersPanelProps) {
               {options.styles.map((style) => (
                 <li key={style.value}>
                   <Checkbox
-                    label={`${style.label} (${style.count})`}
+                    label={style.label}
+                    count={style.count}
                     checked={state.style?.[0] === style.value}
                     onChange={() => apply({ style: state.style?.[0] === style.value ? null : style.value })}
                     className="gap-2.5 sm:gap-3.5"
@@ -164,7 +167,9 @@ export function FiltersPanel({ pathname, state, options }: FiltersPanelProps) {
               {options.conditions.map((condition) => (
                 <li key={condition.value}>
                   <Checkbox
-                    label={`${condition.label} (${condition.count})`}
+                    label={condition.label}
+                    count={condition.count}
+                    dot={condition.value}
                     checked={
                       state.condition?.includes(condition.value) ?? false
                     }
@@ -181,12 +186,13 @@ export function FiltersPanel({ pathname, state, options }: FiltersPanelProps) {
                 </li>
               ))}
             </ul>
+            <a href="/condition-guide" className="sd-filter-guide">Condition guide ↗</a>
           </FilterGroup>
         ) : null}
 
         {options.sizes.length ? (
           <FilterGroup title="Size (EU)">
-            <ul className="grid grid-cols-4 gap-2">
+            <ul className="sd-filter-sizes grid grid-cols-4 gap-2">
               {options.sizes.map((size) => {
                 const checked = state.size?.includes(size) ?? false
                 return (
@@ -226,12 +232,11 @@ export function FiltersPanel({ pathname, state, options }: FiltersPanelProps) {
 
         {options.price.max > options.price.min ? (
           <PriceFilter
-            key={state.max?.[0] ?? "none"}
+            key={`${state.min?.[0] ?? "none"}-${state.max?.[0] ?? "none"}`}
             bounds={options.price}
             value={state.max?.[0] ? Number(state.max[0]) : null}
-            onCommit={(max) =>
-              apply({ max: max === null ? null : String(max) })
-            }
+            valueMin={state.min?.[0] ? Number(state.min[0]) : null}
+            onCommit={(min, max) => apply({ min: min === null ? null : String(min), max: max === null ? null : String(max) })}
           />
         ) : null}
         <div className="sticky bottom-0 -mx-4 mt-auto border-t border-border bg-background px-4 py-3 sm:hidden">
@@ -247,13 +252,16 @@ function FilterGroup({
   children,
   last = false,
   labelFor,
+  compact = true,
 }: {
   title: string
   children: ReactNode
   last?: boolean
   labelFor?: string
+  compact?: boolean
 }) {
   const id = useId()
+  const [expanded, setExpanded] = useState(true)
   const Label = labelFor ? "label" : "h3"
   return (
     <div
@@ -261,17 +269,22 @@ function FilterGroup({
       aria-labelledby={labelFor ? undefined : id}
       className={cn(
         "flex flex-col gap-5 border-t border-border pt-12 pb-11.75 max-sm:gap-3 max-sm:pt-4 max-sm:pb-5",
+        compact && "sd-filter-group",
         last && "border-b"
       )}
     >
-      <Label
-        id={id}
-        htmlFor={labelFor}
-        className="text-18 font-semibold text-subtle-foreground max-sm:text-15"
-      >
-        {title}
-      </Label>
-      {children}
+      {compact ? (
+        <h3 id={id}>
+          <button type="button" aria-expanded={expanded} aria-controls={`${id}-content`} onClick={() => setExpanded((value) => !value)} className="sd-filter-group-toggle">
+            {title}<span aria-hidden="true">{expanded ? "−" : "+"}</span>
+          </button>
+        </h3>
+      ) : (
+        <Label id={id} htmlFor={labelFor} className="text-18 font-semibold text-subtle-foreground max-sm:text-15">
+          {title}
+        </Label>
+      )}
+      {compact ? <div id={`${id}-content`} hidden={!expanded} className="sd-filter-group-content">{children}</div> : children}
     </div>
   )
 }
@@ -281,16 +294,23 @@ function Checkbox({
   checked,
   onChange,
   className,
+  count,
+  dot,
+  compact = true,
 }: {
   label: string
   checked: boolean
   onChange: () => void
   className?: string
+  count?: number
+  dot?: string
+  compact?: boolean
 }) {
   return (
     <label
       className={cn(
         "flex w-fit cursor-pointer items-center text-20 font-medium tracking-tight-1 max-sm:text-15",
+        compact && "sd-filter-check",
         className
       )}
     >
@@ -303,7 +323,9 @@ function Checkbox({
         />
         <CheckIcon className="pointer-events-none absolute start-1.25 top-2 hidden text-background peer-checked:block" />
       </span>
-      {label}
+      {dot ? <span aria-hidden="true" className={cn("sd-filter-dot", `sd-filter-dot-${dot}`)} /> : null}
+      <span className="sd-filter-check-label">{label}</span>
+      {count !== undefined ? <span className="sd-filter-count">{count}</span> : null}
     </label>
   )
 }
@@ -312,41 +334,49 @@ function BrandFilter({
   brands,
   selected,
   onToggle,
+  compact = true,
 }: {
   brands: FilterOptions["brands"]
   selected: string[]
   onToggle: (value: string) => void
+  compact?: boolean
 }) {
   const [term, setTerm] = useState("")
+  const [showAll, setShowAll] = useState(false)
   const searchId = useId()
   const needle = term.trim().toLowerCase()
   const visible = needle
     ? brands.filter((brand) => brand.label.toLowerCase().includes(needle))
     : brands
+  const shown = compact && !needle && !showAll ? visible.slice(0, 7) : visible
 
   return (
-    <FilterGroup title="Brands">
-      <div className="flex flex-col gap-3 sm:gap-5.5">
+    <FilterGroup title="Brands" compact={compact}>
+      <div className={cn("flex flex-col gap-3 sm:gap-5.5", compact && "sd-brand-options")}>
         <label htmlFor={searchId} className="sr-only">
           Search brands
         </label>
-        <input
-          id={searchId}
-          type="search"
-          value={term}
-          onChange={(event) => setTerm(event.target.value)}
-          placeholder="Search Brands"
-          autoComplete="off"
-          className="h-8.5 w-75 max-w-full rounded-xs border-2 border-subtle-foreground bg-background ps-2 pe-2 text-16 placeholder:text-faint-foreground max-sm:h-10 max-sm:w-full max-sm:text-14"
-        />
+        <div className={compact ? "sd-brand-search" : undefined}>
+          {compact ? <SearchIcon aria-hidden="true" /> : null}
+          <input
+            id={searchId}
+            type="search"
+            value={term}
+            onChange={(event) => setTerm(event.target.value)}
+            placeholder="Search Brands"
+            autoComplete="off"
+            className="h-8.5 w-75 max-w-full rounded-xs border-2 border-subtle-foreground bg-background ps-2 pe-2 text-16 placeholder:text-faint-foreground max-sm:h-10 max-sm:w-full max-sm:text-14"
+          />
+        </div>
         {visible.length ? (
           <ul className="flex h-101 [scrollbar-color:var(--border-strong)_transparent] flex-col gap-5.5 overflow-y-auto overscroll-contain max-sm:h-48 max-sm:gap-3">
-            {visible.map((brand) => (
+            {shown.map((brand) => (
               <li key={brand.value}>
                 <Checkbox
                   label={brand.label}
                   checked={selected.includes(brand.value)}
                   onChange={() => onToggle(brand.value)}
+                  compact={compact}
                   className="gap-3"
                 />
               </li>
@@ -360,6 +390,7 @@ function BrandFilter({
             No brands match “{term.trim()}”.
           </p>
         )}
+        {compact && !needle && brands.length > 7 ? <button type="button" onClick={() => setShowAll((value) => !value)} className="sd-filter-show-brands">{showAll ? "Show fewer brands −" : `View all ${brands.length} brands +`}</button> : null}
       </div>
     </FilterGroup>
   )
@@ -368,47 +399,66 @@ function BrandFilter({
 function PriceFilter({
   bounds,
   value,
+  valueMin,
   onCommit,
+  compact = true,
 }: {
   bounds: FilterOptions["price"]
   value: number | null
-  onCommit: (max: number | null) => void
+  valueMin: number | null
+  onCommit: (min: number | null, max: number | null) => void
+  compact?: boolean
 }) {
   const inputId = useId()
-  const [draft, setDraft] = useState(value ?? bounds.max)
+  const [draftMin, setDraftMin] = useState(valueMin ?? bounds.min)
+  const [draftMax, setDraftMax] = useState(value ?? bounds.max)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  function change(next: number) {
-    setDraft(next)
+  function change(which: "min" | "max", next: number) {
+    const min = which === "min" ? Math.min(next, draftMax - PRICE_STEP) : draftMin
+    const max = which === "max" ? Math.max(next, draftMin + PRICE_STEP) : draftMax
+    setDraftMin(min)
+    setDraftMax(max)
     clearTimeout(timer.current)
     timer.current = setTimeout(
-      () => onCommit(next >= bounds.max ? null : next),
+      () => onCommit(min <= bounds.min ? null : min, max >= bounds.max ? null : max),
       450
     )
   }
 
   const label =
-    draft >= bounds.max ? "Any price" : `Up to ${formatPrice(draft * 100)}`
+    draftMax >= bounds.max ? "Any price" : `Up to ${formatPrice(draftMax * 100)}`
+  const range = bounds.max - bounds.min
+  const minPercent = ((draftMin - bounds.min) / range) * 100
+  const maxPercent = ((draftMax - bounds.min) / range) * 100
 
   return (
-    <FilterGroup title="Price Range" labelFor={inputId} last>
+    <FilterGroup title="Price Range" labelFor={inputId} last compact={compact}>
       <div className="flex flex-col gap-4 pt-5.5">
-        <input
-          id={inputId}
-          type="range"
-          min={bounds.min}
-          max={bounds.max}
-          step={PRICE_STEP}
-          value={draft}
-          aria-valuetext={label}
-          onChange={(event) => change(Number(event.target.value))}
-          className="h-6.5 w-full cursor-pointer appearance-none rounded-full bg-track px-0.75 [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border [&::-moz-range-thumb]:border-control-border [&::-moz-range-thumb]:bg-background [&::-webkit-slider-thumb]:box-border [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-control-border [&::-webkit-slider-thumb]:bg-background"
-        />
+        {compact ? (
+          <div className="sd-price-range">
+            <div className="sd-price-range-track" style={{ "--range-min": `${minPercent}%`, "--range-max": `${maxPercent}%` } as CSSProperties} />
+            <input id={`${inputId}-min`} type="range" min={bounds.min} max={bounds.max} step={PRICE_STEP} value={draftMin} aria-label="Minimum price" aria-valuetext={formatPrice(draftMin * 100)} onChange={(event) => change("min", Number(event.target.value))} className="sd-price-range-input sd-price-range-min" />
+            <input id={inputId} type="range" min={bounds.min} max={bounds.max} step={PRICE_STEP} value={draftMax} aria-label="Maximum price" aria-valuetext={formatPrice(draftMax * 100)} onChange={(event) => change("max", Number(event.target.value))} className="sd-price-range-input sd-price-range-max" />
+          </div>
+        ) : (
+          <input
+            id={inputId}
+            type="range"
+            min={bounds.min}
+            max={bounds.max}
+            step={PRICE_STEP}
+            value={draftMax}
+            aria-valuetext={label}
+            onChange={(event) => change("max", Number(event.target.value))}
+            className="h-6.5 w-full cursor-pointer appearance-none rounded-full bg-track px-0.75 [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border [&::-moz-range-thumb]:border-control-border [&::-moz-range-thumb]:bg-background [&::-webkit-slider-thumb]:box-border [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border [&::-webkit-slider-thumb]:border-control-border [&::-webkit-slider-thumb]:bg-background"
+          />
+        )}
         <p className="flex justify-between text-16 font-medium text-subtle-foreground">
-          <span>{formatPrice(bounds.min * 100)}</span>
-          <span>{formatPrice(draft * 100)}</span>
+          <span>{formatPrice((compact ? draftMin : bounds.min) * 100)}</span>
+          <span>{formatPrice(draftMax * 100)}</span>
         </p>
       </div>
     </FilterGroup>

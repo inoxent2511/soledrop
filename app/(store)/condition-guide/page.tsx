@@ -43,7 +43,7 @@ export default function ConditionGuidePage() {
             <div className="flex flex-col gap-2">
               <h2
                 id="grades-title"
-                className="text-24 font-extrabold uppercase md:text-32"
+                className="sd-display text-24 font-extrabold uppercase md:text-32"
               >
                 {CONDITION_GUIDE_TITLE}
               </h2>
@@ -58,7 +58,7 @@ export default function ConditionGuidePage() {
             <div className="flex flex-col gap-6 rounded-panel bg-foreground p-6 text-background md:gap-7.75 md:p-10">
               <h2
                 id="grading-title"
-                className="text-24 font-extrabold uppercase md:text-32"
+                className="sd-display text-24 font-extrabold uppercase md:text-32"
               >
                 How we grade a pair
               </h2>
@@ -90,7 +90,7 @@ export default function ConditionGuidePage() {
             <div className="flex flex-col gap-4">
               <h2
                 id="promise-title"
-                className="text-22 font-extrabold uppercase md:text-28"
+                className="sd-display text-22 font-extrabold uppercase md:text-28"
               >
                 Every pre-loved listing shows
               </h2>

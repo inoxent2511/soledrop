@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 }
 
 const card = "flex flex-col rounded-panel bg-background p-4 shadow-card-lift md:p-8"
-const cardTitle = "text-22 font-extrabold uppercase md:text-30"
+const cardTitle = "sd-display text-22 font-extrabold uppercase md:text-30"
 const cardIntro = "pt-3 text-16 font-semibold text-faint-foreground md:text-20"
 
 const socials: { label: string; href: string; Icon: ComponentType<SVGProps<SVGSVGElement>>; size: string }[] = [

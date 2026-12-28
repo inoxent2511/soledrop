@@ -85,11 +85,11 @@ export function ProductCard({
               {product.title}
             </Link>
           </Heading>
-          <p className="flex h-10 shrink-0 flex-col items-end justify-end text-right max-sm:h-5 max-sm:w-full max-sm:flex-row-reverse max-sm:items-baseline max-sm:justify-end max-sm:gap-1">
+          <p className="flex h-10 shrink-0 flex-col items-end justify-end text-end max-sm:h-5 max-sm:w-full max-sm:flex-row-reverse max-sm:items-baseline max-sm:justify-end max-sm:gap-1">
             {product.price.compareAt ? (
               <>
                 <span className="sr-only">Was </span>
-                <s className="text-xs font-medium text-faint-foreground max-sm:text-[10px]">
+                <s className="text-xs font-medium text-faint-foreground">
                   {formatPrice(product.price.compareAt, product.price.currency)}
                 </s>
               </>

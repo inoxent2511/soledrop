@@ -266,7 +266,7 @@ function Highlights({ document }: { document: LegalDocument }) {
       <div className="flex flex-col gap-1">
         <h2
           id="glance-title"
-          className="text-24 font-extrabold uppercase md:text-32"
+          className="sd-display text-24 font-extrabold uppercase md:text-32"
         >
           At a glance
         </h2>
@@ -443,7 +443,7 @@ function SectionHeading({
       <SectionNumber index={index} tone={tone} />
       <h2
         id={`${id}-title`}
-        className="min-w-0 text-20 leading-tight font-extrabold wrap-break-word uppercase sm:text-22 md:text-28"
+        className="sd-display min-w-0 text-20 leading-tight font-extrabold wrap-break-word uppercase sm:text-22 md:text-28"
       >
         <span className="sr-only">{index + 1}. </span>
         {title}

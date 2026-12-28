@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 export function BrandMarquee({ title, brands }: { title: string; brands: readonly string[] }) {
   return (
     <div className="flex flex-col gap-8 md:gap-16">
-      <h2 id="brands-title" className="text-28 font-extrabold md:text-40">
+      <h2 id="brands-title" className="sd-display text-28 font-extrabold uppercase md:text-40">
         {title}
       </h2>
       <div className="overflow-hidden mask-fade-x motion-reduce:mask-none">

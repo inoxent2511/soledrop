@@ -31,7 +31,7 @@ export function OurStory({ page, firstImage, secondImage }: Props) {
             </a>
           </div>
           <div className="relative min-h-56 overflow-hidden bg-surface-sunken sm:min-h-96 lg:min-h-full">
-            <div className="absolute inset-0 bg-[linear-gradient(135deg,transparent_60%,#c7f126_60%)]" aria-hidden="true" />
+            <div className="sd-story-gradient absolute inset-0" aria-hidden="true" />
             <div className="relative h-full min-h-56 sm:min-h-96 lg:min-h-full">
               <StoryImage image={firstImage} sizes="(min-width: 1024px) 43vw, 90vw" preload className="p-5 sm:p-8 lg:p-10" fallbackSide="right" />
             </div>

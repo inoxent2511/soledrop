@@ -48,8 +48,8 @@ export function ListingToolbar({
       )}
       aria-busy={pending}
     >
-      {/* The site's dropdown (D-063, D-064): white list, lime on hover, the lime offset shadow kept. */}
-      <div className="ms-auto w-56 max-w-full min-w-0 rounded-lg shadow-offset-brand-sm sm:w-72 md:w-90">
+      {/* Keep the compact sort trigger consistent before and after its options load. */}
+      <div className="sd-listing-sort ms-auto w-56 max-w-full min-w-0 rounded-full sm:w-72 md:w-85">
         <DeferredControl<ListingSortProps>
           load={loadSort}
           openKeys={sortOpenKeys}
@@ -66,8 +66,8 @@ export function ListingToolbar({
           } }}
           fallback={<button data-slot="select-trigger" type="button" role="combobox" aria-label="Sort by" aria-controls={undefined} aria-expanded="false" aria-haspopup="listbox" className={cn(selectTriggerClasses, "h-11 ps-3 pe-3 text-14 sm:h-14 sm:ps-4 sm:pe-4 md:h-18 md:ps-5 md:pe-5")}>
             <span className="flex min-w-0 items-center gap-3">
-              <span data-slot="select-label" className="sr-only shrink-0 text-14 font-bold tracking-wide-2 text-subtle-foreground uppercase sm:not-sr-only md:text-16">
-                Sort by
+              <span data-slot="select-label" className="sr-only shrink-0 text-14 font-medium text-subtle-foreground sm:not-sr-only md:text-16">
+                Sort by:
               </span>
               <span data-slot="select-value" className="min-w-0 truncate text-14 sm:text-18 md:text-20">{sortLabels[sort]}</span>
             </span>

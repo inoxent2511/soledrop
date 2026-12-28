@@ -10,7 +10,7 @@ export function StatusMessage({ code, title, children, actions }: { code: string
         <p aria-hidden="true" className="rounded-2xl bg-brand px-6 font-display text-100 leading-none font-extrabold text-brand-foreground md:text-150">
           {code}
         </p>
-        <h1 className="text-34 font-bold tracking-tight-2 md:text-54">{title}</h1>
+        <h1 className="sd-display text-34 font-bold tracking-tight-2 md:text-54">{title}</h1>
         <div className="max-w-134 text-18 text-subtle-foreground md:text-20">{children}</div>
         <div className="flex flex-col gap-4 pt-4 sm:flex-row">{actions}</div>
       </div>

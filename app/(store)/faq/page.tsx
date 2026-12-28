@@ -147,7 +147,7 @@ export default async function FaqPage() {
                   </span>
                   <h2
                     id={`${group.anchor}-title`}
-                    className="min-w-0 text-20 leading-tight font-extrabold wrap-break-word uppercase sm:text-22 md:text-28"
+                    className="sd-display min-w-0 text-20 leading-tight font-extrabold wrap-break-word uppercase sm:text-22 md:text-28"
                   >
                     {group.category}
                   </h2>
@@ -198,7 +198,7 @@ export default async function FaqPage() {
             <div className="flex flex-col gap-1">
               <h2
                 id="faq-help-title"
-                className="text-22 font-extrabold uppercase md:text-28"
+                className="sd-display text-22 font-extrabold uppercase md:text-28"
               >
                 Still have a question?
               </h2>

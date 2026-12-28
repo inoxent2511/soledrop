@@ -1,16 +1,44 @@
+import { Camera, LockKeyhole, Truck } from "lucide-react"
+
 import { DeliveryIcon, ReturnIcon, SecureIcon } from "@/components/icons"
 import { formatPrice } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 /**
- * Secure checkout · Free delivery · Easy returns, under the product page's buttons. The delivery
- * threshold comes from the shipping rates so the promise always matches what checkout charges.
+ * Product-page reassurance. Brand New has a compact three-part bar; Pre-Loved keeps
+ * the existing benefits. Its delivery threshold comes from the live shipping rates.
  */
 export function TrustRow({
   freeDeliveryOver,
+  kind,
 }: {
   freeDeliveryOver: number | null
+  kind: "new" | "preloved"
 }) {
+  if (kind === "new") {
+    const items = [
+      { Icon: LockKeyhole, title: "Secure checkout", text: "Order with confidence" },
+      { Icon: Camera, title: "Product photos", text: "See the available views" },
+      { Icon: Truck, title: "Cash on delivery", text: "Available across Pakistan" },
+    ]
+
+    return (
+      <ul className="sd-brand-new-trust mx-0.5 grid grid-cols-3 rounded-2xl bg-surface px-2 py-5 sm:px-4">
+        {items.map(({ Icon, title, text }) => (
+          <li key={title} className="flex min-w-0 flex-col items-center gap-2 border-e border-border px-2 text-center last:border-e-0 sm:flex-row sm:gap-3 sm:px-4 sm:text-start">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white sm:size-11">
+              <Icon aria-hidden="true" className="size-4.5 sm:size-5" strokeWidth={1.9} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs font-bold leading-tight sm:text-sm">{title}</p>
+              <p className="mt-0.5 text-xs leading-tight text-subtle-foreground sm:text-xs">{text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
   const items = [
     {
       Icon: SecureIcon,

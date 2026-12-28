@@ -77,7 +77,7 @@ export function KindTabs({ page, tabs, active, state, results, filters, cards }:
       })}
     </nav>
 
-    <div className="grid items-start gap-6 lg:grid-cols-listing lg:gap-8 3xl:gap-11">
+    <div className="sd-catalog-listing grid items-start gap-6 lg:grid-cols-listing lg:gap-8 3xl:gap-11">
       <FiltersPanel pathname={page.pathname} state={state} options={filters} />
       {cards.length === 0 ? <div className="flex flex-col items-start gap-6 rounded-xl border-2 border-border bg-background p-8 md:p-12">
         <p role="status" className="text-28 font-extrabold uppercase md:text-40">{filtered ? "No pairs found" : page.emptyTitle}</p>

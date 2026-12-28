@@ -12,7 +12,7 @@ export function ProductRow({ products, priority = false }: { products: CardProdu
           </li>
         ))}
       </ul>
-      {products.length > 2 ? <p className="mt-1 text-right text-xs font-medium text-subtle-foreground sm:hidden">Swipe to see more <span aria-hidden="true">→</span></p> : null}
+      {products.length > 2 ? <p className="mt-1 text-end text-xs font-medium text-subtle-foreground sm:hidden">Swipe to see more <span aria-hidden="true">→</span></p> : null}
     </div>
   )
 }
