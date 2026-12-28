@@ -53,6 +53,7 @@ export function ProductCard({
         {product.image ? (
           <Image
             src={product.image.url}
+            unoptimized={!product.image.url.startsWith("/media/")}
             alt=""
             fill
             priority={priority}

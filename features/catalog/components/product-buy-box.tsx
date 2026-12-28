@@ -7,6 +7,7 @@ import { useId, useState } from "react"
 import { ApiError } from "@/api/http"
 import { buttonVariants } from "@/components/ui/button-variants"
 import { ConditionDialog } from "@/features/catalog/components/condition-dialog"
+import { CONDITION_GUIDE } from "@/features/catalog/lib/condition-grades"
 import { QuantityStepper } from "@/features/catalog/components/quantity-stepper"
 import { SizePicker } from "@/features/catalog/components/size-picker"
 import { useAddToCart } from "@/hooks/api/cart/useCartMutations"
@@ -59,30 +60,43 @@ export function ProductBuyBox({ title, kind, sizes, condition }: ProductBuyBoxPr
   }
 
   return (
-    <div className="flex flex-col">
+    <div className={cn("flex flex-col", preloved ? "sd-preloved-buybox" : "sd-new-buybox")}>
       {preloved ? (
-        <div className="flex flex-col gap-6 pt-6 3xl:gap-9 3xl:pt-9">
+        <div className="sd-preloved-buy-controls">
           {selected ? (
-            <div className="flex flex-col items-start gap-3.5">
-              <p className="text-20 font-semibold md:text-26 3xl:ps-0.25">Size</p>
-              <p className="flex min-h-14 items-center rounded-lg border border-sky-200 bg-sky-100 px-5 py-2 text-22 font-semibold text-sky-950 md:min-h-18 md:text-30">
-                <span className="sr-only">Tag size: </span>EUR {selected.eu} - UK {selected.uk} - US {selected.us}
-              </p>
+            <div className="sd-preloved-size-control">
+              <div className="sd-preloved-control-heading"><span>Tag size</span><Link href="/size-guide">Size guide ↗</Link></div>
+              <dl className="sd-preloved-size-grid">
+                <div><dt>EUR</dt><dd>{selected.eu}</dd></div>
+                <div><dt>UK</dt><dd>{selected.uk}</dd></div>
+                <div><dt>US</dt><dd>{selected.us}</dd></div>
+              </dl>
             </div>
           ) : null}
           {condition ? (
-            <div className="flex flex-col items-start gap-3.5">
-              <p className="text-20 font-semibold md:text-26">Condition</p>
-              <ConditionDialog grade={condition} />
-            </div>
+            <section className="sd-preloved-condition-control" aria-labelledby={`${id}-condition-title`}>
+              <div className="sd-preloved-control-heading">
+                <h2 id={`${id}-condition-title`}>Condition</h2>
+                <Link href="/condition-guide">Condition guide ↗</Link>
+              </div>
+              <div className="sd-preloved-condition-card">
+                <ConditionDialog grade={condition} />
+                <div>
+                  <p>{CONDITION_GUIDE.find((entry) => entry.grade === condition)?.text}</p>
+                </div>
+              </div>
+            </section>
           ) : null}
         </div>
       ) : (
-        <>
-          <div className="pt-6 3xl:pt-9">
+        <div className="sd-new-buy-controls">
+          <div className="sd-new-size-control">
+            <div className="sd-new-size-heading">
+              <span>Select size (EU)</span>
+            </div>
             <SizePicker
-              legend="Size"
-              legendClassName="text-17 font-medium uppercase md:text-22"
+              legend="Select size (EU)"
+              legendClassName="sr-only"
               variant="pdp"
               options={sizes.map((size) => ({ variantId: size.variantId, label: size.eu, available: size.stock > 0 }))}
               value={variantId}
@@ -95,19 +109,14 @@ export function ProductBuyBox({ title, kind, sizes, condition }: ProductBuyBoxPr
               describedBy={`${id}-status`}
             />
           </div>
-          <div className="flex flex-wrap items-end justify-between gap-4 pt-6 md:gap-6 3xl:pt-10">
-            <div className="flex flex-col gap-3.5">
-              <p className="text-17 font-medium uppercase md:text-22">Quantity</p>
-              <QuantityStepper value={quantity} max={max} onChange={setQuantity} disabled={!inStock} />
-            </div>
-            <Link href="/size-guide" className="text-16 font-bold uppercase underline underline-offset-4 hover:text-subtle-foreground md:text-22">
-              Size guide
-            </Link>
+          <div className="sd-new-quantity-control">
+            <p>Quantity</p>
+            <QuantityStepper value={quantity} max={max} onChange={setQuantity} disabled={!inStock} />
           </div>
-        </>
+        </div>
       )}
 
-      <div className={cn("flex flex-col gap-3 pt-6 md:gap-4", preloved ? "3xl:pt-9" : "3xl:pt-10")}>
+      <div className="sd-new-actions">
         <button
           type="button"
           onClick={() => submit("stay")}
@@ -118,7 +127,7 @@ export function ProductBuyBox({ title, kind, sizes, condition }: ProductBuyBoxPr
             {!inStock ? "Sold out" : add.isPending ? "Adding…" : "Add to cart"}
           </span>
         </button>
-        <div className="3xl:ps-0.25">
+        <div>
           <button
             type="button"
             onClick={() => submit("checkout")}

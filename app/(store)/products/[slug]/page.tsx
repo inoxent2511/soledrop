@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
+import { RotateCcw, Truck } from "lucide-react"
 
 import { Container } from "@/components/shared/container"
 import { JsonLd } from "@/components/shared/json-ld"
@@ -10,13 +11,12 @@ import { ProductGallery } from "@/features/catalog/components/product-gallery"
 import { ProductInformation, type InformationItem } from "@/features/catalog/components/product-information"
 import { ProductRow } from "@/features/catalog/components/product-row"
 import { TrustRow } from "@/features/catalog/components/trust-row"
-import { CONDITION_GUIDE } from "@/features/catalog/lib/condition-grades"
 import { toCardProduct } from "@/features/catalog/types/card"
 import { PolicyExcerpt } from "@/features/content/components/policy-document"
 import { returnsDocument, returnsExcerptSections } from "@/content/returns"
 import { shippingDocument, shippingExcerptSections } from "@/content/shipping"
 import { RecordView } from "@/features/search/components/record-view"
-import { conditionLabel, formatPrice } from "@/lib/format"
+import { formatPrice } from "@/lib/format"
 import { serverSiteUrl } from "@/lib/site-server"
 import { cn } from "@/lib/utils"
 import { galleryImages } from "@/server/catalog/types"
@@ -55,6 +55,7 @@ export default async function ProductPage({ params }: Props) {
 
   const { product, related, details, freeDeliveryOver, standardShipping } = data
   const preloved = product.kind === "preloved"
+  const isReplica = !preloved && product.tags.some((tag) => tag.trim().toLowerCase() === "replica")
   const { amount, compareAt, currency, discountPercent } = product.price
   const sizes = product.variants.map((variant, index) => ({
     variantId: variant.id,
@@ -63,50 +64,19 @@ export default async function ProductPage({ params }: Props) {
     us: variant.size.us,
     stock: product.stock[index]?.available ?? 0,
   }))
-  const grade = product.condition ? CONDITION_GUIDE.find((entry) => entry.grade === product.condition) : undefined
-
-  const information: InformationItem[] = [
+  const purchaseInformation: InformationItem[] = [
     {
-      title: "Description",
-      content: (
-        <div className="flex flex-col gap-4">
-          <p className="text-16 text-subtle-foreground md:text-18">{product.description}</p>
-          {details.length ? (
-            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-16 md:text-18">
-              {details.map((detail) => (
-                <div key={detail.label} className="contents">
-                  <dt className="font-semibold">{detail.label}</dt>
-                  <dd className="text-subtle-foreground">{detail.value}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
-        </div>
-      ),
+      title: "Delivery information",
+      icon: <Truck className="size-5" strokeWidth={1.8} />,
+      hint: freeDeliveryOver ? `Free over ${formatPrice(freeDeliveryOver, "PKR", { symbol: true })}` : undefined,
+      content: <PolicyExcerpt document={shippingDocument} sectionIds={shippingExcerptSections} href="/shipping" values={standardShipping ? { standardShipping } : {}} />,
     },
-    ...(preloved && product.condition
-      ? [
-          {
-            title: "Condition",
-            content: (
-              <div className="flex flex-col gap-3 text-16 md:text-18">
-                <p>
-                  <span className="font-semibold">{conditionLabel(product.condition)}</span>
-                  <span className="text-subtle-foreground"> — {grade?.text}</span>
-                </p>
-                {product.conditionNotes ? <p className="text-subtle-foreground">{product.conditionNotes}</p> : null}
-                <Link href="/condition-guide" className="w-fit font-bold underline underline-offset-4 hover:text-subtle-foreground">
-                  How we grade pre-loved pairs
-                </Link>
-              </div>
-            ),
-          },
-        ]
-      : []),
-    // The Delivery panel shows the Shipping & Delivery Policy's charges and timing, with a link to the full page (D-056).
-    { title: "Delivery", content: <PolicyExcerpt document={shippingDocument} sectionIds={shippingExcerptSections} href="/shipping" values={standardShipping ? { standardShipping } : {}} /> },
-    // The Returns panel shows how to start a return and this kind of pair's requirements (D-057).
-    { title: "Returns", content: <PolicyExcerpt document={returnsDocument} sectionIds={returnsExcerptSections(product.kind)} href="/returns" /> },
+    {
+      title: "Returns policy",
+      icon: <RotateCcw className="size-5" strokeWidth={1.8} />,
+      hint: preloved ? "7-day returns" : "See policy",
+      content: <PolicyExcerpt document={returnsDocument} sectionIds={returnsExcerptSections(product.kind)} href="/returns" />,
+    },
   ]
 
   const { slug: viewedSlug, title, brand, image, price } = toSuggestProduct(product)
@@ -143,12 +113,15 @@ export default async function ProductPage({ params }: Props) {
       <Container className="sd-pdp-main grid items-start gap-8 pt-6 pb-8 md:pt-8 lg:grid-cols-2 lg:gap-12 3xl:gap-14.75">
         <ProductGallery images={galleryImages(product.images).map((image) => ({ url: image.url, alt: image.alt }))} title={product.title} />
 
-        <div className="sd-pdp-details flex flex-col 3xl:pt-5">
+        <div className={cn("sd-pdp-details flex flex-col 3xl:pt-5", preloved ? "sd-preloved-pdp" : "sd-new-pdp")}>
           <div className="flex flex-col border-b border-border pb-4.75 3xl:w-200">
-            <p className="mb-2 w-fit rounded-full bg-surface px-4 py-1.5 text-xs font-bold uppercase">{preloved ? "Pre-Loved" : "Brand New"}</p>
+            <div className="sd-pdp-badges mb-2 flex items-center gap-2">
+              <span className="w-fit rounded-full bg-surface px-4 py-1.5 text-xs font-bold uppercase">{preloved ? "Pre-Loved" : "Brand New"}</span>
+              {isReplica ? <span className="w-fit rounded-full bg-surface px-4 py-1.5 text-xs font-bold uppercase text-subtle-foreground">Replica</span> : null}
+            </div>
             <h1 className="sd-display text-5xl leading-none uppercase md:text-6xl">{product.title}</h1>
             <div className="flex flex-col gap-3.5 pt-5 3xl:ps-0.25 3xl:pt-10">
-              <p className="flex flex-wrap items-start gap-x-7.5 gap-y-2">
+              <p className="sd-pdp-price flex flex-wrap items-start gap-x-7.5 gap-y-2">
                 <span className="sr-only">{compareAt ? "Sale price" : "Price"}</span>
                 <span className="text-34 font-bold tracking-tight-2 md:text-44 3xl:text-50">{formatPrice(amount, currency, { symbol: true })}</span>
                 {compareAt ? (
@@ -165,8 +138,13 @@ export default async function ProductPage({ params }: Props) {
                   </span>
                 ) : null}
               </p>
-              {compareAt && compareAt > amount ? (
-                <p className="text-20 font-medium tracking-tight-1 text-success md:text-28">You save {formatPrice(compareAt - amount, currency, { symbol: true })}</p>
+              {!preloved || (compareAt && compareAt > amount) ? (
+                <div className="sd-new-saving-row">
+                  {compareAt && compareAt > amount ? (
+                    <p className="sd-pdp-saving text-20 font-medium tracking-tight-1 text-success md:text-28">You save {formatPrice(compareAt - amount, currency, { symbol: true })}</p>
+                  ) : null}
+                  {!preloved ? <Link href="/size-guide" className="sd-new-size-guide">Size guide ↗</Link> : null}
+                </div>
               ) : null}
             </div>
           </div>
@@ -175,12 +153,26 @@ export default async function ProductPage({ params }: Props) {
             <ProductBuyBox title={product.title} kind={product.kind} sizes={sizes} condition={product.condition} />
           </div>
 
+          <section className="sd-new-about" aria-labelledby="about-this-pair-title">
+              <h2 id="about-this-pair-title">About this pair</h2>
+              <p>{product.description}</p>
+              {details.length ? (
+                <dl>
+                  {details.map((detail) => (
+                    <div key={detail.label}>
+                      <dt>{detail.label}</dt>
+                      <dd>{detail.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+          </section>
           <div className="sd-pdp-information pt-8 3xl:w-200.25">
-            <ProductInformation items={information} />
+            <ProductInformation items={purchaseInformation} heading={null} className="sd-new-disclosures" />
           </div>
         </div>
       </Container>
-      <Container className="sd-pdp-trust pb-8 md:pb-12"><TrustRow kind={product.kind} freeDeliveryOver={freeDeliveryOver} /></Container>
+      <Container className="sd-pdp-trust pb-8 md:pb-12"><TrustRow kind={product.kind} /></Container>
 
       {related.length ? (
         <section aria-labelledby="related-title" className={cn("py-14 md:py-20", preloved ? "3xl:pt-22.25 3xl:pb-37.25" : "3xl:py-30")}>

@@ -49,7 +49,7 @@ export function ListingToolbar({
       aria-busy={pending}
     >
       {/* Keep the compact sort trigger consistent before and after its options load. */}
-      <div className="sd-listing-sort ms-auto w-56 max-w-full min-w-0 rounded-full sm:w-72 md:w-85">
+      <div className="sd-listing-sort ms-auto w-52 max-w-full min-w-0 rounded-full sm:w-64 md:w-72">
         <DeferredControl<ListingSortProps>
           load={loadSort}
           openKeys={sortOpenKeys}
@@ -64,12 +64,12 @@ export function ListingToolbar({
               )
             )
           } }}
-          fallback={<button data-slot="select-trigger" type="button" role="combobox" aria-label="Sort by" aria-controls={undefined} aria-expanded="false" aria-haspopup="listbox" className={cn(selectTriggerClasses, "h-11 ps-3 pe-3 text-14 sm:h-14 sm:ps-4 sm:pe-4 md:h-18 md:ps-5 md:pe-5")}>
+          fallback={<button data-slot="select-trigger" type="button" role="combobox" aria-label="Sort by" aria-controls={undefined} aria-expanded="false" aria-haspopup="listbox" className={cn(selectTriggerClasses, "h-11 ps-3 pe-3 text-14 sm:h-13 sm:ps-4 sm:pe-4 md:h-15 md:ps-4 md:pe-4")}>
             <span className="flex min-w-0 items-center gap-3">
-              <span data-slot="select-label" className="sr-only shrink-0 text-14 font-medium text-subtle-foreground sm:not-sr-only md:text-16">
+              <span data-slot="select-label" className="sr-only shrink-0 text-14 font-medium text-subtle-foreground sm:not-sr-only md:text-15">
                 Sort by:
               </span>
-              <span data-slot="select-value" className="min-w-0 truncate text-14 sm:text-18 md:text-20">{sortLabels[sort]}</span>
+              <span data-slot="select-value" className="min-w-0 truncate text-14 sm:text-17 md:text-18">{sortLabels[sort]}</span>
             </span>
             <span data-slot="select-icon" className="flex shrink-0"><ChevronDownIcon aria-hidden="true" className="h-auto w-4 transition-transform duration-200 group-data-[popup-open]:rotate-180 md:w-4.5" /></span>
           </button>}

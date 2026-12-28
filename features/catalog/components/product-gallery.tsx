@@ -78,6 +78,7 @@ export function ProductGallery({ images, title }: { images: GalleryImage[]; titl
       >
         <Image
           src={current.url}
+          unoptimized={!current.url.startsWith("/media/")}
           alt={current.alt || title}
           fill
           priority
@@ -106,7 +107,7 @@ export function ProductGallery({ images, title }: { images: GalleryImage[]; titl
         aria-current={index === active ? "true" : undefined}
         onClick={() => { setHovering(false); setActive(index) }}
         className={cn("relative aspect-square w-18 shrink-0 snap-start overflow-hidden rounded-lg border-2 bg-well transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand md:w-24", index === active ? "border-brand" : "border-border hover:border-foreground")}
-      ><Image src={image.url} alt="" fill sizes="96px" className="object-cover" /></button>)}
+      ><Image src={image.url} alt="" fill unoptimized={!image.url.startsWith("/media/")} sizes="96px" className="object-cover" /></button>)}
     </div> : null}
 
     {open ? <div ref={dialog} role="dialog" aria-modal="true" aria-label={`${title} image viewer`} className="fixed inset-0 z-[100] flex flex-col bg-foreground text-background">
@@ -115,7 +116,7 @@ export function ProductGallery({ images, title }: { images: GalleryImage[]; titl
         <button ref={closeButton} type="button" onClick={() => setOpen(false)} aria-label="Close image viewer" className="grid size-11 shrink-0 place-items-center rounded-full border border-white/30 transition-colors hover:bg-brand hover:text-brand-foreground focus-visible:outline-3 focus-visible:outline-brand"><X className="size-6" /></button>
       </div>
       <div className="relative min-h-0 flex-1" onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? null }} onTouchEnd={(event) => { const end = event.changedTouches[0]?.clientX; if (touchStart.current !== null && end !== undefined && Math.abs(end - touchStart.current) > 45 && images.length > 1) move(end < touchStart.current ? 1 : -1); touchStart.current = null }}>
-        <Image src={current.url} alt={current.alt || title} fill sizes="100vw" className="object-contain px-4 py-5 md:px-20 md:py-6" />
+        <Image src={current.url} alt={current.alt || title} fill unoptimized={!current.url.startsWith("/media/")} sizes="100vw" className="object-contain px-4 py-5 md:px-20 md:py-6" />
         {images.length > 1 ? <>
           <button type="button" onClick={() => move(-1)} aria-label="Previous product photo" className="absolute start-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-background text-foreground shadow-md transition-colors hover:bg-brand focus-visible:outline-3 focus-visible:outline-brand md:start-8 md:size-13"><ChevronLeft className="size-6" /></button>
           <button type="button" onClick={() => move(1)} aria-label="Next product photo" className="absolute end-3 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-background text-foreground shadow-md transition-colors hover:bg-brand focus-visible:outline-3 focus-visible:outline-brand md:end-8 md:size-13"><ChevronRight className="size-6" /></button>
@@ -130,7 +131,7 @@ export function ProductGallery({ images, title }: { images: GalleryImage[]; titl
           aria-current={index === active ? "true" : undefined}
           onClick={() => setActive(index)}
           className={cn("relative aspect-square w-14 shrink-0 overflow-hidden rounded-md border-2 bg-well focus-visible:outline-3 focus-visible:outline-brand md:w-18", index === active ? "border-brand" : "border-white/30 hover:border-white")}
-        ><Image src={image.url} alt="" fill sizes="72px" className="object-cover" /></button>)}
+        ><Image src={image.url} alt="" fill unoptimized={!image.url.startsWith("/media/")} sizes="72px" className="object-cover" /></button>)}
       </div> : null}
     </div> : null}
   </div>

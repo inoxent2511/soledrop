@@ -30,6 +30,7 @@ export function ConditionDialog({
     <>
       <button
         type="button"
+        data-grade={grade}
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
         className={cn(

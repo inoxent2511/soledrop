@@ -3,8 +3,10 @@
 import Link from "next/link"
 import { useId, useState } from "react"
 
+import { CONDITION_BADGE_TONES } from "@/features/catalog/lib/condition-grades"
 import type { CardProduct } from "@/features/catalog/types/card"
-import { formatPrice } from "@/lib/format"
+import { conditionLabel, formatPrice } from "@/lib/format"
+import { cn } from "@/lib/utils"
 
 export const KIND_BADGE = {
   new: { label: "Brand New", className: "bg-brand text-brand-foreground" },
@@ -19,10 +21,10 @@ export function FeaturedBuyBox({
   product: CardProduct
   description: string
 }) {
-  const selectId = useId()
+  const sizeGroupName = useId()
   const availableSizes = product.sizes.filter((size) => size.available)
-  const [selectedSize, setSelectedSize] = useState(availableSizes[0]?.variantId ?? "")
-  const previewSize = product.sizes[0]?.eu
+  const [selectedSize, setSelectedSize] = useState<string | null>(null)
+  const tagSize = availableSizes[0] ?? product.sizes[0]
   const discount = product.price.discountPercent
   const trimmedDescription = description.trim()
   const rawDetail = trimmedDescription.toLowerCase().startsWith(product.title.toLowerCase())
@@ -54,29 +56,49 @@ export function FeaturedBuyBox({
 
         {product.kind === "new" ? (
           availableSizes.length ? (
-            <div className="sd-featured-size">
-              <label htmlFor={selectId}>Available sizes (EU)</label>
-              <select
-                id={selectId}
-                value={selectedSize}
-                onChange={(event) => setSelectedSize(event.target.value)}
-              >
+            <fieldset className="sd-featured-size">
+              <legend>Available sizes (EU)</legend>
+              <div className="sd-featured-size-grid">
                 {availableSizes.map((size) => (
-                  <option key={size.variantId} value={size.variantId}>
-                    EU {size.eu}
-                  </option>
+                  <label key={size.variantId}>
+                    <input
+                      type="radio"
+                      name={sizeGroupName}
+                      value={size.variantId}
+                      checked={selectedSize === size.variantId}
+                      onChange={() => setSelectedSize(size.variantId)}
+                      className="peer sr-only"
+                    />
+                    <span>{size.eu}</span>
+                  </label>
                 ))}
-              </select>
-            </div>
+              </div>
+            </fieldset>
           ) : (
             <p className="sd-featured-stock">Sold out</p>
           )
-        ) : previewSize ? (
-          <div className="sd-featured-size">
-            <span className="sd-featured-size-label">Preview size (EU)</span>
-            <span className="sd-featured-size-chip">{previewSize}</span>
-          </div>
-        ) : null}
+        ) : (
+          <>
+            {tagSize ? (
+              <div className="sd-featured-tag-size">
+                <p className="sd-featured-fact-label">Tag size</p>
+                <dl className="sd-featured-tag-size-grid">
+                  <div><dt>EUR</dt><dd>{tagSize.eu}</dd></div>
+                  <div><dt>UK</dt><dd>{tagSize.uk}</dd></div>
+                  <div><dt>US</dt><dd>{tagSize.us}</dd></div>
+                </dl>
+              </div>
+            ) : null}
+            {product.condition ? (
+              <div className="sd-featured-condition">
+                <p className="sd-featured-fact-label">Condition</p>
+                <span className={cn("sd-featured-condition-grade inline-flex items-center border font-semibold", CONDITION_BADGE_TONES[product.condition], `sd-condition-${product.condition}`)}>
+                  {conditionLabel(product.condition)}
+                </span>
+              </div>
+            ) : null}
+          </>
+        )}
       </div>
 
       <Link className="sd-featured-link" href={`/products/${product.slug}`}>

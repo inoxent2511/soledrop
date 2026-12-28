@@ -23,7 +23,7 @@ export function SizePicker({ legend, options, value, onChange, variant, legendCl
   const name = useId()
   return (
     <fieldset aria-describedby={describedBy} aria-invalid={invalid || undefined} className={cn("flex flex-col", variant === "featured" ? "gap-5.25" : "gap-3.25")}>
-      <legend className={cn("float-start w-full", legendClassName)}>{legend}</legend>
+      <legend className={cn(legendClassName === "sr-only" ? "sr-only" : "float-start w-full", legendClassName)}>{legend}</legend>
       <div className={cn("flex flex-wrap", variant === "featured" ? "gap-3.25 ps-1.25" : "gap-3")}>
         {options.map((option) => (
           <label key={option.variantId} className="relative">

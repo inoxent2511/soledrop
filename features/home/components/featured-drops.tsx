@@ -35,7 +35,7 @@ const subscribeVisibility = (onChange: () => void) => {
 }
 
 const slideId = (kind: ProductKind) => `featured-drop-${kind}`
-/** The strip under each photo that the controls sit in; slides reserve the same height so nothing overlaps. */
+/** Space beneath each photo keeps the slides the same height. */
 const CONTROLS_STRIP = "h-14 md:h-16"
 
 /** A plain click (no new-tab modifier) that the slider handles instead of following the link. */
@@ -48,7 +48,7 @@ const isPlainClick = (event: MouseEvent) =>
 
 /**
  * Featured Drop (D-061, D-062): Brand New then Pre-Loved, changing on a short timer. The controls
- * sit under the photo, not on it: two tabs whose bars fill while their drop shows (6 s); there is
+ * sit centered below the slides: dots whose active bar fills while its drop shows (6 s); there is
  * no Pause button (the owner's call, D-062). Pointer or focus inside the section holds the timer, as
  * does a hidden tab; picking a tab, swiping, or touching a buy box stops it for good, because a
  * shopper filling in a buy box must not have it move away. Reduced motion never autoplays. Without
@@ -140,94 +140,48 @@ export function FeaturedDrops({ slides }: { slides: FeaturedSlide[] }) {
       }}
     >
       {many ? (
-        // Laid over the section: an empty copy of the photo box, then the controls in the strip under it.
-        <Container className="pointer-events-none absolute inset-x-0 top-10 z-10 md:top-14">
-          <div className="flex w-full flex-col lg:w-1/2 3xl:w-180">
-            <div className="aspect-square w-full" />
-            <div
-              className={cn(
-                "pointer-events-auto flex items-end gap-3 md:gap-4",
-                CONTROLS_STRIP
-              )}
-            >
-              <div
-                role="tablist"
-                aria-label="Featured drops"
-                className="grid min-w-0 flex-1 grid-cols-2 gap-3 md:gap-4"
-              >
-                {slides.map((slide, index) => {
-                  const selected = index === active
-                  const badge = KIND_BADGE[slide.kind]
-                  return (
-                    <a
-                      key={slide.kind}
-                      ref={(node) => {
-                        tabs.current[index] = node
-                      }}
-                      id={`${baseId}-tab-${slide.kind}`}
-                      href={`#${slideId(slide.kind)}`}
-                      role="tab"
-                      aria-selected={selected}
-                      aria-controls={slideId(slide.kind)}
-                      tabIndex={selected ? 0 : -1}
-                      onClick={(event) => {
-                        if (!isPlainClick(event)) return
-                        event.preventDefault()
-                        choose(index)
-                      }}
-                      onKeyDown={onTabKeyDown}
-                      className="group flex min-h-11 min-w-0 flex-col justify-end gap-2.5"
-                    >
-                      <span
-                        className={cn(
-                          "flex items-center gap-2 text-14 font-bold uppercase transition-colors md:text-16",
-                          selected
-                            ? "text-background"
-                            : "text-muted-foreground group-hover:text-background"
-                        )}
-                      >
+        <div className="sd-featured-dots-wrap pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center md:bottom-4">
+          <div role="tablist" aria-label="Featured drops" className="pointer-events-auto flex items-center gap-1">
+            {slides.map((slide, index) => {
+              const selected = index === active
+              const badge = KIND_BADGE[slide.kind]
+              return (
+                <a
+                  key={slide.kind}
+                  ref={(node) => { tabs.current[index] = node }}
+                  id={`${baseId}-tab-${slide.kind}`}
+                  href={`#${slideId(slide.kind)}`}
+                  role="tab"
+                  aria-label={`Show ${badge.label} featured drop`}
+                  aria-selected={selected}
+                  aria-controls={slideId(slide.kind)}
+                  tabIndex={selected ? 0 : -1}
+                  onClick={(event) => {
+                    if (!isPlainClick(event)) return
+                    event.preventDefault()
+                    choose(index)
+                  }}
+                  onKeyDown={onTabKeyDown}
+                  className="flex size-9 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-black"
+                >
+                  <span aria-hidden="true" className={cn("sd-featured-dot-indicator block h-2 overflow-hidden rounded-full", selected ? "sd-featured-dot-active w-8" : "w-2")}>
+                    {selected ? (
+                      autoplay ? (
                         <span
-                          aria-hidden="true"
-                          className={cn(
-                            "font-display",
-                            selected ? "text-brand" : ""
-                          )}
-                        >
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <span className="truncate">{badge.label}</span>
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className="block h-1 overflow-hidden rounded-full bg-well-dark"
-                      >
-                        {selected ? (
-                          autoplay ? (
-                            // Keyed by the drop so the bar restarts each time it comes round; its end shows the next drop.
-                            <span
-                              key={`${slide.kind}-${active}`}
-                              onAnimationEnd={() => goTo(index + 1)}
-                              className={cn(
-                                "block h-full",
-                                badge.className,
-                                "animate-drop-progress",
-                                !running && "animation-paused"
-                              )}
-                            />
-                          ) : (
-                            <span
-                              className={cn("block h-full", badge.className)}
-                            />
-                          )
-                        ) : null}
-                      </span>
-                    </a>
-                  )
-                })}
-              </div>
-            </div>
+                          key={`${slide.kind}-${active}`}
+                          onAnimationEnd={() => goTo(index + 1)}
+                          className={cn("block h-full w-full animate-drop-progress", badge.className, !running && "animation-paused")}
+                        />
+                      ) : (
+                        <span className={cn("block h-full w-full", badge.className)} />
+                      )
+                    ) : null}
+                  </span>
+                </a>
+              )
+            })}
           </div>
-        </Container>
+        </div>
       ) : null}
 
       <div
