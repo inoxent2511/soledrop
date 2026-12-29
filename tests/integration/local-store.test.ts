@@ -100,9 +100,11 @@ describe("saved local store", () => {
     await staffCatalog().setStatus(staff, meta, product.id, "active", product.updatedAt)
     expect((await catalog().getActiveProductById(product.id, { storeId, customerGroup: null }))?.id).toBe(product.id)
     await staffCatalog().adjustStock(staff, meta, product.variants[0].id, 1, "Test stock")
+    await staffCatalog().saveCollection(staff, meta, { slug: "new-arrivals", title: "New arrivals", headline: ["New", "arrivals"], description: "", kind: "manual", rules: [], seo: {}, productIds: [product.id] })
     const picks = [{ id: product.id, title: product.title }]
     const home = await staffContent().saveHome(staff, meta, { ...structuredClone(emptyHome), announcement: "Saved announcement", slides: [{ src: image.url, alt: image.alt }], newArrivalPreloved: picks }, null)
     expect((await homeData(picks)).newestPreloved.map((item) => item.id)).toEqual([product.id])
+    expect((await homeData(picks)).newArrivals).toEqual([])
     await closeLocalStore()
     expect((await catalogRepository().getProductBySlug(storeId, "saved-shoe"))?.title).toBe("Saved shoe")
     expect((await contentRepository().home(storeId))?.content.announcement).toBe("Saved announcement")
