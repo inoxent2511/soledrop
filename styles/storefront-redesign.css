@@ -12,7 +12,7 @@
   font-weight: 400;
   letter-spacing: .005em;
 }
-.sd-storefront .sd-announcement { min-height: 40px; font-size: 13px; letter-spacing: .03em; }
+.sd-storefront .sd-announcement { min-height: 34px; font-size: 13px; letter-spacing: .03em; }
 .sd-storefront .sd-site-header {
   position: sticky;
   top: 0;
@@ -365,7 +365,7 @@
   .sd-storefront .sd-new-disclosures summary h3 { font-size: 13px; }
   .sd-storefront .sd-new-disclosures .sd-information-hint { font-size: 10px; }
   .sd-storefront .sd-catalog-filters { max-height: 88dvh; }
-  .sd-storefront .sd-announcement { font-size: 10px; min-height: 36px; }
+  .sd-storefront .sd-announcement { font-size: 10px; min-height: 32px; }
   .sd-home .sd-hero { min-height: 630px; }
   .sd-home .sd-hero > div:first-child { padding: 60px 20px 100px; }
   .sd-home .sd-hero h1 { font-size: clamp(46px, 13vw, 72px); }
